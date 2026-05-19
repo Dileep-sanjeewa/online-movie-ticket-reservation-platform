@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title th:text="${movie != null ? movie.title + ' - CineBook' : 'Movie Details - CineBook'}">Movie Details -
+        CineBook</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <style>
+        body {
+            background: #0d0d0d;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: rgba(13, 13, 13, 0.97);
+            border-bottom: 1px solid #222;
+            padding: 0.75rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .brand {
+            color: #e50914;
+            font-size: 1.35rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .brand span {
+            color: #fff;
+        }
+
+        .nav-lnk {
+            color: #aaa;
+            font-size: 0.88rem;
+            text-decoration: none;
+            padding: 0.35rem 0.7rem;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .nav-lnk:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        /* Poster hero */
+        .poster-hero {
+            background: linear-gradient(135deg, #1a0a0a 0%, #2a1a1a 40%, #1a1a2a 100%);
+            height: 320px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8rem;
+            border-radius: 14px;
+            margin-bottom: 1.5rem;
+            border: 1px solid #2a2a2a;
+        }
+
+        .poster-upcoming {
+            background: linear-gradient(135deg, #0d1a0d, #1a2a1a) !important;
+        }
+
+        .info-card {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 14px;
+            padding: 2rem;
+        }
+
+        .badge-now {
+            background: #e50914;
+            color: #fff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.3rem 0.7rem;
+            border-radius: 4px;
+        }
+
+        .badge-up {
+            background: rgba(245, 197, 24, 0.15);
+            color: #f5c518;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.3rem 0.7rem;
+            border-radius: 4px;
+            border: 1px solid rgba(245, 197, 24, 0.3);
+        }
+
+        .movie-title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 0.75rem 0 0.5rem;
+            line-height: 1.2;
+        }
+
+        .meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .meta-tag {
+            background: rgba(255, 255, 255, 0.06);
+            color: #999;
+            font-size: 0.8rem;
+            padding: 0.3rem 0.75rem;
+            border-radius: 6px;
+            border: 1px solid #2a2a2a;
+        }
+
+        .info-label {
+            color: #555;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.2rem;
+        }
+
+        .info-value {
+            color: #fff;
+            font-size: 0.95rem;
+            margin-bottom: 0;
+        }
+
+        .description-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            padding: 1rem 1.2rem;
+            color: #ccc;
+            font-size: 0.92rem;
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-book {
+            background: #e50914;
+            color: #fff;
+            border: none;
+            padding: 0.65rem 1.8rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: background 0.2s, transform 0.15s;
+            display: inline-block;
+        }
+
+        .btn-book:hover {
+            background: #b0060f;
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        .btn-back {
+            background: rgba(255, 255, 255, 0.06);
+            color: #ccc;
+            border: 1px solid #333;
+            padding: 0.65rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.2s;
+        }
+
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .btn-ae {
+            background: rgba(245, 197, 24, 0.1);
+            color: #f5c518;
+            border: 1px solid rgba(245, 197, 24, 0.25);
+            padding: 0.55rem 1.2rem;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .btn-ad {
+            background: rgba(220, 53, 69, 0.1);
+            color: #f87171;
+            border: 1px solid rgba(220, 53, 69, 0.25);
+            padding: 0.55rem 1.2rem;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .divider {
+            border-color: #2a2a2a;
+            margin: 1.2rem 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="topbar">
+        <div class="container d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <a class="brand" href="/">🎬 Cine<span>Book</span></a>
+            <div class="d-flex align-items-center gap-1">
+                <a href="/movies" class="nav-lnk">← Movies</a>
+                <a href="/bookings/my-bookings" class="nav-lnk" th:if="${sessionUserName != null}">My Bookings</a>
+                <a href="/login" class="nav-lnk" th:if="${sessionUserName == null}">Login</a>
+                <a href="/logout" class="btn btn-sm ms-2" th:if="${sessionUserName != null}"
+                    style="background:#222;color:#aaa;border:1px solid #333;font-size:0.78rem;">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-4 flex-grow-1 pb-5" th:if="${movie != null}">
+
+        <div class="row g-4">
+            <!-- Left: Poster -->
+            <div class="col-md-4">
+                <div class="poster-hero" th:classappend="${movie.status == 'Upcoming'} ? 'poster-upcoming' : ''">
+                    <span th:text="${movie.status == 'Upcoming'} ? '🎞️' : '🎬'"></span>
+                </div>
+                <!-- Admin controls -->
+                <div class="d-flex gap-2" th:if="${sessionUserRole == 'Admin'}">
+                    <a th:href="@{/movies/edit/{id}(id=${movie.movieId})}" class="btn-ae">✏️ Edit</a>
+                    <a th:href="@{/movies/delete/{id}(id=${movie.movieId})}" class="btn-ad"
+                        onclick="return confirm('Are you sure you want to delete this movie?');">🗑️ Delete</a>
+                </div>
+            </div>
+
+            <!-- Right: Details -->
+            <div class="col-md-8">
+                <div class="info-card">
+                    <!-- Status badge -->
+                    <div>
+                        <span class="badge-now" th:if="${movie.status == 'Now Showing'}">🔥 NOW SHOWING</span>
+                        <span class="badge-up" th:if="${movie.status == 'Upcoming'}">🗓️ UPCOMING</span>
+                    </div>
+
+                    <!-- Title -->
+                    <h1 class="movie-title" th:text="${movie.title}"></h1>
+
+                    <!-- Meta tags -->
+                    <div class="meta-row">
+                        <span class="meta-tag" th:text="'🎭 ' + ${movie.genre}"></span>
+                        <span class="meta-tag" th:text="'🌐 ' + ${movie.language}"></span>
+                        <span class="meta-tag" th:text="'⏱ ' + ${movie.duration} + ' min'"></span>
+                        <span class="meta-tag" th:text="'🆔 ' + ${movie.movieId}"></span>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="description-box" th:text="${movie.description}"></div>
+
+                    <hr class="divider" />
+
+                    <!-- Extra date info -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-6" th:if="${movie.status == 'Now Showing'}">
+                            <p class="info-label">Showing Since</p>
+                            <p class="info-value" th:text="${movie instanceof T(com.moviebooking.model.NowShowingMovie)
+                                       ? movie.showStartDate : 'N/A'}"></p>
+                        </div>
+                        <div class="col-6" th:if="${movie.status == 'Upcoming'}">
+                            <p class="info-label">Release Date</p>
+                            <p class="info-value" th:text="${movie instanceof T(com.moviebooking.model.UpcomingMovie)
+                                       ? movie.releaseDate : 'N/A'}"></p>
+                        </div>
+                        <div class="col-6">
+                            <p class="info-label">Movie ID</p>
+                            <p class="info-value" style="font-family:monospace;color:#f5c518;"
+                                th:text="${movie.movieId}"></p>
+                        </div>
+                    </div>
+
+                    <!-- CTA -->
+                    <div class="d-flex gap-3 flex-wrap">
+                        <a th:href="@{/showtimes/movie/{id}(id=${movie.movieId})}" class="btn-book"
+                            th:if="${movie.status == 'Now Showing'}">
+                            🎟️ Book Tickets
+                        </a>
+                        <a href="/movies" class="btn-back">← Back to Movies</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Fallback if movie is null -->
+    <main class="container py-5 text-center" th:if="${movie == null}">
+        <div style="font-size:3rem;margin-bottom:1rem;">🎬</div>
+        <h4 style="color:#aaa;">Movie not found.</h4>
+        <a href="/movies" class="btn-back mt-3 d-inline-block">← Browse Movies</a>
+    </main>
+
+    <footer
+        style="background:#111;border-top:1px solid #1e1e1e;padding:1.2rem 0;text-align:center;color:#555;font-size:0.82rem;margin-top:auto;">
+        🎬 <strong style="color:#777;">CineBook</strong> — SE1020 OOP Assignment &copy; 2026
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

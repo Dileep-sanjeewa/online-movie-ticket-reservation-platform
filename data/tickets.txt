@@ -1,0 +1,4 @@
+# tickets.txt - Format: ticketId,bookingId,movieTitle,showDate,showTime,hall,seats,status
+T001,B001,Avatar The Way of Water,2026-05-20,14:00,Hall A,A1-A2,Issued
+T002,B002,Avatar The Way of Water,2026-05-20,18:30,Hall A,A1-A2-A3-A4-A5,Issued
+T003,B003,Oppenheimer,2026-05-20,16:00,Hall B,A1-A2,Issued

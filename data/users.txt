@@ -1,0 +1,4 @@
+U001,Kasun Perera up,kasun@gmail.com,0771234567,kasun,pass123,Customer,Regular
+U002,Nimal Silva,nimal@gmail.com,0712345678,nimal,pass456,Customer,Premium
+U003,Sanduni Fernando,sanduni@gmail.com,0759876543,sanduni,pass789,Customer,Regular
+U004,Admin User,admin@cinema.lk,0112345678,admin,admin123,Admin,Full

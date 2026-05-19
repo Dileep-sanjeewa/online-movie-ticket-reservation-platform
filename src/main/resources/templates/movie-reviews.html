@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title th:text="${movie != null ? movie.title + ' Reviews - CineBook' : 'Reviews - CineBook'}">Movie Reviews -
+        CineBook</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <style>
+        body {
+            background: #0d0d0d;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: rgba(13, 13, 13, 0.97);
+            border-bottom: 1px solid #222;
+            padding: 0.75rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .brand {
+            color: #e50914;
+            font-size: 1.35rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .brand span {
+            color: #fff;
+        }
+
+        .nav-lnk {
+            color: #aaa;
+            font-size: 0.88rem;
+            text-decoration: none;
+            padding: 0.35rem 0.7rem;
+            border-radius: 6px;
+        }
+
+        .nav-lnk:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .page-title {
+            font-size: 1.7rem;
+            font-weight: 800;
+        }
+
+        .page-title::after {
+            content: '';
+            display: block;
+            width: 44px;
+            height: 3px;
+            background: #e50914;
+            border-radius: 2px;
+            margin-top: 0.4rem;
+        }
+
+        /* Movie context */
+        .movie-ctx {
+            background: linear-gradient(135deg, #1a0a0a, #2a1a1a);
+            border: 1px solid #3a2a2a;
+            border-radius: 12px;
+            padding: 1.2rem 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .badge-now {
+            background: #e50914;
+            color: #fff;
+            font-size: 0.67rem;
+            font-weight: 700;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .badge-up {
+            background: rgba(245, 197, 24, 0.15);
+            color: #f5c518;
+            font-size: 0.67rem;
+            font-weight: 700;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            border: 1px solid rgba(245, 197, 24, 0.3);
+        }
+
+        /* Rating summary */
+        .rating-box {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .big-rating {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: #f5c518;
+            line-height: 1;
+        }
+
+        .stars-row {
+            font-size: 1.4rem;
+            margin: 0.3rem 0;
+            letter-spacing: 2px;
+        }
+
+        .star-filled {
+            color: #f5c518;
+        }
+
+        .star-empty {
+            color: #333;
+        }
+
+        .review-count {
+            color: #666;
+            font-size: 0.82rem;
+        }
+
+        /* Review cards */
+        .review-card {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 10px;
+            padding: 1.2rem 1.4rem;
+            transition: border-color 0.2s;
+        }
+
+        .review-card:hover {
+            border-color: #333;
+        }
+
+        .reviewer-name {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #fff;
+        }
+
+        .reviewer-id {
+            color: #555;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .review-stars {
+            font-size: 1rem;
+            letter-spacing: 1px;
+        }
+
+        .review-comment {
+            color: #bbb;
+            font-size: 0.88rem;
+            line-height: 1.6;
+            margin-top: 0.5rem;
+        }
+
+        .review-movie-id {
+            background: rgba(245, 197, 24, 0.08);
+            color: #f5c518;
+            font-size: 0.7rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        .btn-ae {
+            background: rgba(245, 197, 24, 0.1);
+            color: #f5c518;
+            border: 1px solid rgba(245, 197, 24, 0.25);
+            padding: 0.25rem 0.6rem;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            text-decoration: none;
+        }
+
+        .btn-de {
+            background: rgba(220, 53, 69, 0.1);
+            color: #f87171;
+            border: 1px solid rgba(220, 53, 69, 0.25);
+            padding: 0.25rem 0.6rem;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            text-decoration: none;
+        }
+
+        .btn-write {
+            background: #e50914;
+            border: none;
+            color: #fff;
+            padding: 0.5rem 1.2rem;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-block;
+            transition: background 0.2s;
+        }
+
+        .btn-write:hover {
+            background: #b0060f;
+            color: #fff;
+        }
+
+        .alert-err {
+            background: rgba(220, 53, 69, 0.12);
+            border: 1px solid rgba(220, 53, 69, 0.35);
+            color: #f87171;
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+            font-size: 0.88rem;
+        }
+
+        .alert-ok {
+            background: rgba(40, 167, 69, 0.12);
+            border: 1px solid rgba(40, 167, 69, 0.35);
+            color: #6fcf97;
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+            font-size: 0.88rem;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 2.5rem 1rem;
+            color: #444;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="topbar">
+        <div class="container d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <a class="brand" href="/">🎬 Cine<span>Book</span></a>
+            <div class="d-flex gap-1 align-items-center flex-wrap">
+                <a href="/movies" class="nav-lnk">Movies</a>
+                <a href="/bookings/my" class="nav-lnk" th:if="${sessionUserName != null}">My Bookings</a>
+                <a href="/admin/dashboard" class="nav-lnk" th:if="${sessionUserRole == 'Admin'}">Admin</a>
+                <a href="/login" class="nav-lnk" th:if="${sessionUserName == null}">Login</a>
+                <a href="/logout" class="btn btn-sm ms-2" th:if="${sessionUserName != null}"
+                    style="background:#222;color:#aaa;border:1px solid #333;font-size:0.78rem;">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container flex-grow-1 py-4 pb-5">
+
+        <div th:if="${errorMessage}" class="alert-err mb-3" th:text="${errorMessage}"></div>
+        <div th:if="${successMessage}" class="alert-ok  mb-3" th:text="${successMessage}"></div>
+
+        <!-- Movie context bar -->
+        <div class="movie-ctx d-flex align-items-center gap-3 flex-wrap" th:if="${movie != null}">
+            <div style="font-size:2.4rem;">🎬</div>
+            <div class="flex-grow-1">
+                <div class="mb-1">
+                    <span class="badge-now" th:if="${movie.status == 'Now Showing'}">NOW SHOWING</span>
+                    <span class="badge-up" th:if="${movie.status == 'Upcoming'}">UPCOMING</span>
+                </div>
+                <div style="font-size:1.1rem;font-weight:700;" th:text="${movie.title}"></div>
+                <div style="color:#888;font-size:0.8rem;"
+                    th:text="${movie.genre + ' · ' + movie.language + ' · ' + movie.duration + ' min'}"></div>
+            </div>
+            <a th:href="@{/reviews/add(movieId=${movie.movieId})}" class="btn-write"
+                th:if="${sessionUserName != null}">✍️ Write Review</a>
+            <a href="/login" class="btn-write" th:if="${sessionUserName == null}">Login to Review</a>
+        </div>
+
+        <!-- Page title + CTA -->
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+            <div>
+                <h1 class="page-title">
+                    <span th:if="${movie != null}">⭐ Reviews</span>
+                    <span th:if="${movie == null}">⭐ Movie Reviews</span>
+                </h1>
+            </div>
+            <a th:href="@{/reviews/add(movieId=${movie != null ? movie.movieId : ''})}" class="btn-write"
+                th:if="${movie != null and sessionUserName != null}">+ Write a Review</a>
+        </div>
+
+        <div class="row g-4" th:if="${reviews != null and !reviews.isEmpty()}">
+
+            <!-- ── Left: Rating Summary ─────────────────────────── -->
+            <div class="col-md-3" th:if="${movie != null}">
+                <div class="rating-box">
+                    <div class="big-rating" th:text="${avgRating > 0 ? avgRating : '-'}"></div>
+                    <div class="stars-row">
+                        <th:block th:each="i : ${#numbers.sequence(1,5)}">
+                            <span th:if="${i <= avgRating}" class="star-filled">★</span>
+                            <span th:if="${i > avgRating}" class="star-empty">★</span>
+                        </th:block>
+                    </div>
+                    <div class="review-count" th:text="${reviewCount} + ' review(s)'"></div>
+                </div>
+            </div>
+
+            <!-- ── Right: Review Cards ─────────────────────────── -->
+            <div th:class="${movie != null} ? 'col-md-9' : 'col-12'">
+                <div class="d-flex flex-column gap-3">
+                    <div class="review-card" th:each="r : ${reviews}">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                            <div>
+                                <span class="reviewer-name">User </span>
+                                <span class="reviewer-id" th:text="${r.userId}"></span>
+                                <span class="review-movie-id ms-2" th:if="${movie == null}"
+                                    th:text="${r.movieId}"></span>
+                            </div>
+                            <!-- Rating stars -->
+                            <div class="review-stars">
+                                <th:block th:each="i : ${#numbers.sequence(1,5)}">
+                                    <span th:if="${i <= r.rating}" style="color:#f5c518;">★</span>
+                                    <span th:if="${i > r.rating}" style="color:#333;">★</span>
+                                </th:block>
+                                <span style="color:#777;font-size:0.8rem;margin-left:0.3rem;"
+                                    th:text="'(' + ${r.rating} + '/5)'"></span>
+                            </div>
+                        </div>
+                        <p class="review-comment" th:text="${r.comment}"></p>
+                        <!-- Actions: Admin or owner -->
+                        <div class="d-flex gap-2 mt-2"
+                            th:if="${sessionUserRole == 'Admin' or (sessionUserId != null and sessionUserId == r.userId)}">
+                            <a th:href="@{/reviews/edit/{id}(id=${r.reviewId})}" class="btn-ae">Edit</a>
+                            <a th:href="@{/reviews/delete/{id}(id=${r.reviewId})}" class="btn-de"
+                                onclick="return confirm('Are you sure you want to delete this user?');">Delete</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty state -->
+        <div class="empty" th:if="${reviews == null or reviews.isEmpty()}">
+            <div style="font-size:3rem;margin-bottom:0.5rem;">⭐</div>
+            <h5 style="color:#555;margin-bottom:0.5rem;">No reviews yet</h5>
+            <p style="color:#444;font-size:0.85rem;">Be the first to share your thoughts!</p>
+            <a th:href="@{/reviews/add(movieId=${movie != null ? movie.movieId : ''})}" class="btn-write mt-2"
+                th:if="${sessionUserName != null}">✍️ Write a Review</a>
+        </div>
+
+    </main>
+
+    <footer
+        style="background:#111;border-top:1px solid #1e1e1e;padding:1.2rem 0;text-align:center;color:#555;font-size:0.82rem;margin-top:auto;">
+        🎬 <strong style="color:#777;">CineBook</strong> — SE1020 OOP Assignment &copy; 2026
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

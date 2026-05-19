@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title th:text="${movie != null ? 'Showtimes - ' + movie.title + ' | CineBook' : 'Showtimes | CineBook Admin'}">
+        Showtimes - CineBook</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <style>
+        body {
+            background: #0d0d0d;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: rgba(13, 13, 13, 0.97);
+            border-bottom: 1px solid #222;
+            padding: 0.75rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .brand {
+            color: #e50914;
+            font-size: 1.35rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .brand span {
+            color: #fff;
+        }
+
+        .admin-badge {
+            background: rgba(245, 197, 24, 0.15);
+            color: #f5c518;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 0.18rem 0.5rem;
+            border-radius: 4px;
+            margin-left: 0.4rem;
+        }
+
+        .nav-lnk {
+            color: #aaa;
+            font-size: 0.88rem;
+            text-decoration: none;
+            padding: 0.35rem 0.7rem;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .nav-lnk:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        /* Page header */
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 800;
+        }
+
+        .page-title::after {
+            content: '';
+            display: block;
+            width: 44px;
+            height: 3px;
+            background: #e50914;
+            border-radius: 2px;
+            margin-top: 0.4rem;
+        }
+
+        /* Movie context card (customer booking view) */
+        .movie-ctx {
+            background: linear-gradient(135deg, #1a0a0a, #2a1a1a);
+            border: 1px solid #3a2a2a;
+            border-radius: 12px;
+            padding: 1.2rem 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+        }
+
+        .movie-ctx .poster-icon {
+            font-size: 2.8rem;
+            line-height: 1;
+        }
+
+        .movie-ctx .movie-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.2rem;
+        }
+
+        .movie-ctx .movie-meta {
+            color: #888;
+            font-size: 0.82rem;
+        }
+
+        .badge-now {
+            background: #e50914;
+            color: #fff;
+            font-size: 0.67rem;
+            font-weight: 700;
+            padding: 0.18rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        /* Data table */
+        .tbl-wrapper {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            background: #222;
+            color: #777;
+            font-size: 0.73rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 0.85rem 1rem;
+            border-bottom: 2px solid #2a2a2a;
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid #1e1e1e;
+            font-size: 0.88rem;
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Column styles */
+        .col-id {
+            color: #f5c518;
+            font-weight: 700;
+            font-family: monospace;
+            font-size: 0.82rem;
+        }
+
+        .col-movie {
+            font-weight: 500;
+        }
+
+        .col-hall {
+            color: #aaa;
+        }
+
+        .col-date {
+            color: #ccc;
+            font-size: 0.85rem;
+        }
+
+        .col-time {
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .col-price {
+            color: #6fcf97;
+            font-weight: 700;
+        }
+
+        /* Action buttons */
+        .btn-book-tbl {
+            background: #e50914;
+            color: #fff;
+            border: none;
+            padding: 0.35rem 0.9rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            transition: background 0.2s;
+        }
+
+        .btn-book-tbl:hover {
+            background: #b0060f;
+            color: #fff;
+        }
+
+        .btn-ae {
+            background: rgba(245, 197, 24, 0.1);
+            color: #f5c518;
+            border: 1px solid rgba(245, 197, 24, 0.25);
+            padding: 0.3rem 0.65rem;
+            border-radius: 5px;
+            font-size: 0.78rem;
+            text-decoration: none;
+        }
+
+        .btn-ae:hover {
+            background: rgba(245, 197, 24, 0.2);
+            color: #f5c518;
+        }
+
+        .btn-ad {
+            background: rgba(220, 53, 69, 0.1);
+            color: #f87171;
+            border: 1px solid rgba(220, 53, 69, 0.25);
+            padding: 0.3rem 0.65rem;
+            border-radius: 5px;
+            font-size: 0.78rem;
+            text-decoration: none;
+        }
+
+        .btn-ad:hover {
+            background: rgba(220, 53, 69, 0.2);
+            color: #f87171;
+        }
+
+        /* Alerts */
+        .alert-err {
+            background: rgba(220, 53, 69, 0.12);
+            border: 1px solid rgba(220, 53, 69, 0.35);
+            color: #f87171;
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+            font-size: 0.88rem;
+        }
+
+        .alert-ok {
+            background: rgba(40, 167, 69, 0.12);
+            border: 1px solid rgba(40, 167, 69, 0.35);
+            color: #6fcf97;
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+            font-size: 0.88rem;
+        }
+
+        /* Search input */
+        .search-inp {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: #fff;
+            border-radius: 8px;
+            padding: 0.5rem 0.9rem;
+            font-size: 0.85rem;
+        }
+
+        .search-inp:focus {
+            outline: none;
+            border-color: #e50914;
+        }
+
+        .search-inp::placeholder {
+            color: #555;
+        }
+
+        /* Empty state */
+        .empty {
+            text-align: center;
+            padding: 2.5rem 1rem;
+            color: #444;
+        }
+
+        .empty .icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Add button */
+        .btn-add {
+            background: #e50914;
+            color: #fff;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: background 0.2s;
+            display: inline-block;
+        }
+
+        .btn-add:hover {
+            background: #b0060f;
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ── Navbar ─────────────────────────────────────────────────── -->
+    <nav class="topbar">
+        <div class="container d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div class="d-flex align-items-center">
+                <a class="brand" href="/">🎬 Cine<span>Book</span></a>
+                <span class="admin-badge" th:if="${sessionUserRole == 'Admin'}">ADMIN</span>
+            </div>
+            <div class="d-flex align-items-center gap-1 flex-wrap">
+                <a href="/movies" class="nav-lnk">Movies</a>
+                <a href="/showtimes" class="nav-lnk" th:if="${sessionUserRole == 'Admin'}">Showtimes</a>
+                <a href="/bookings/my-bookings" class="nav-lnk" th:if="${sessionUserName != null}">My Bookings</a>
+                <a href="/admin/dashboard" class="nav-lnk" th:if="${sessionUserRole == 'Admin'}">Admin</a>
+                <a href="/login" class="nav-lnk" th:if="${sessionUserName == null}">Login</a>
+                <span th:if="${sessionUserName != null}" class="d-flex align-items-center gap-2 ms-2">
+                    <span style="color:#555;font-size:0.82rem;" th:text="'Hi, ' + ${sessionUserName}"></span>
+                    <a href="/logout" class="btn btn-sm"
+                        style="background:#222;color:#aaa;border:1px solid #333;font-size:0.78rem;">Logout</a>
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ── Main ───────────────────────────────────────────────────── -->
+    <main class="container flex-grow-1 py-4 pb-5">
+
+        <!-- ── Alerts ────────────────────────────────────────────── -->
+        <div th:if="${errorMessage}" class="alert-err mb-3" th:text="${errorMessage}"></div>
+        <div th:if="${successMessage}" class="alert-ok  mb-3" th:text="${successMessage}"></div>
+
+        <!-- ── Customer view: Movie context card ─────────────────── -->
+        <div th:if="${movie != null}">
+            <div class="movie-ctx">
+                <div class="poster-icon">🎬</div>
+                <div>
+                    <div class="mb-1"><span class="badge-now">NOW SHOWING</span></div>
+                    <div class="movie-title" th:text="${movie.title}"></div>
+                    <div class="movie-meta"
+                        th:text="${movie.genre + ' · ' + movie.language + ' · ' + movie.duration + ' min'}"></div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h1 class="page-title" style="font-size:1.4rem;">🕐 Available Showtimes</h1>
+                <a href="/movies" style="color:#aaa;font-size:0.85rem;text-decoration:none;">← Back to Movies</a>
+            </div>
+        </div>
+
+        <!-- ── Admin view: Page header ───────────────────────────── -->
+        <div th:if="${movie == null}">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+                <div>
+                    <h1 class="page-title">🕐 Showtime Management</h1>
+                    <p style="color:#666;font-size:0.85rem;margin-top:0.5rem;">
+                        View, add, edit and delete movie showtimes.
+                    </p>
+                </div>
+                <a href="/showtimes/add" class="btn-add" th:if="${sessionUserRole == 'Admin'}">+ Add Showtime</a>
+            </div>
+
+            <!-- Client-side search (admin only) -->
+            <div class="mb-3" th:if="${sessionUserRole == 'Admin'}">
+                <input type="text" id="searchInput" class="search-inp"
+                    placeholder="🔍  Search by movie ID, hall, date..." style="width:280px;" oninput="filterTable()" />
+            </div>
+        </div>
+
+        <!-- ── Showtimes table ────────────────────────────────────── -->
+        <div class="tbl-wrapper">
+            <table id="showtimesTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Movie ID</th>
+                        <th>Hall</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Ticket Price</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <!-- Empty state -->
+                    <tr th:if="${showtimes == null or showtimes.isEmpty()}">
+                        <td colspan="7">
+                            <div class="empty">
+                                <div class="icon">🕐</div>
+                                <p class="mb-0" th:text="${movie != null ?
+                                'No showtimes available for this movie yet.' :
+                                'No showtimes found. Add one to get started.'}"></p>
+                                <a href="/showtimes/add" class="btn-add mt-3 d-inline-block"
+                                    th:if="${sessionUserRole == 'Admin'}">+ Add Showtime</a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Rows -->
+                    <tr th:each="st : ${showtimes}" th:if="${showtimes != null}">
+                        <td class="col-id" th:text="${st.showtimeId}"></td>
+                        <td class="col-movie" th:text="${st.movieId}"></td>
+                        <td class="col-hall">
+                            <span
+                                style="background:rgba(255,255,255,0.06);padding:0.2rem 0.55rem;border-radius:5px;font-size:0.82rem;"
+                                th:text="${st.hallName}"></span>
+                        </td>
+                        <td class="col-date" th:text="${st.showDate}"></td>
+                        <td class="col-time">
+                            <span style="font-size:1rem;">🕐</span>
+                            <span th:text="${st.showTime}"></span>
+                        </td>
+                        <td class="col-price" th:text="'LKR ' + ${#numbers.formatDecimal(st.ticketPrice, 1, 2)}"></td>
+                        <td>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <!-- Customer: Book this showtime -->
+                                <a th:href="@{/bookings/new(showtimeId=${st.showtimeId})}" class="btn-book-tbl"
+                                    th:if="${movie != null}">Book Seats</a>
+                                <!-- Admin: Edit / Delete -->
+                                <a th:href="@{/showtimes/edit/{id}(id=${st.showtimeId})}" class="btn-ae"
+                                    th:if="${sessionUserRole == 'Admin'}">Edit</a>
+                                <a th:href="@{/showtimes/delete/{id}(id=${st.showtimeId})}" class="btn-ad"
+                                    th:if="${sessionUserRole == 'Admin'}"
+                                    onclick="return confirm('Are you sure you want to delete this movie?');">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Record count -->
+        <p class="mt-2" style="color:#555;font-size:0.82rem;" th:if="${showtimes != null and !showtimes.isEmpty()}"
+            th:text="${showtimes.size()} + ' showtime(s) found'"></p>
+
+    </main>
+
+    <footer
+        style="background:#111;border-top:1px solid #1e1e1e;padding:1.2rem 0;text-align:center;color:#555;font-size:0.82rem;margin-top:auto;">
+        🎬 <strong style="color:#777;">CineBook</strong> — SE1020 OOP Assignment &copy; 2026
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function filterTable() {
+            const kw = document.getElementById('searchInput').value.toLowerCase();
+            const rows = document.querySelectorAll('#showtimesTable tbody tr');
+            rows.forEach(function (row) {
+                row.style.display = row.innerText.toLowerCase().includes(kw) ? '' : 'none';
+            });
+        }
+    </script>
+</body>
+
+</html>

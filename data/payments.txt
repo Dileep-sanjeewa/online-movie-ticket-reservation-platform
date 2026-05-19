@@ -1,0 +1,9 @@
+# payments.txt
+# Format: paymentId,bookingId,amount,paymentMethod,paymentStatus,paymentDate
+P001,BK001,1600.0,Card,Completed,2026-05-17
+P002,BK002,2550.0,Online,Completed,2026-05-17
+P003,BK003,1600.0,Cash,Completed,2026-05-17
+P004,BK004,2250.0,Card,Completed,2026-05-17
+P005,BK005,3600.0,Online,Pending,2026-05-17
+P006,BK007,800.0,Cash,Completed,2026-05-17
+P007,BK008,750.0,Cash,Completed,2026-05-19

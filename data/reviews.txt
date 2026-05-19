@@ -1,0 +1,7 @@
+R002,U002,M001,4,Amazing sequel with great story development and stunning effects.
+R003,U001,M002,5,A masterpiece. Cillian Murphy was outstanding in every scene.
+R004,U003,M003,5,Best animated film ever made. The animation style is incredible!
+R005,U002,M004,3,Fun and light-hearted. Good for a casual weekend watch.
+R006,U003,M002,4,Brilliant direction by Nolan. The pacing was perfect throughout.
+R007,U001,M003,4,Miles Morales is an incredible character. Loved every minute of it!
+R008,U001,M006,5,afghfgjjkjhkhkjhjkhkjh;kh;kh;k;hkhkhkhk;kh

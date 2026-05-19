@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Payment Management - CineBook Admin</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <style>
+        body {
+            background: #0d0d0d;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: rgba(13, 13, 13, 0.97);
+            border-bottom: 1px solid #222;
+            padding: 0.75rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .brand {
+            color: #e50914;
+            font-size: 1.3rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .brand span {
+            color: #fff;
+        }
+
+        .admin-badge {
+            background: rgba(245, 197, 24, 0.15);
+            color: #f5c518;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 0.18rem 0.5rem;
+            border-radius: 4px;
+            margin-left: 0.4rem;
+        }
+
+        .page-title {
+            font-size: 1.7rem;
+            font-weight: 800;
+        }
+
+        .page-title::after {
+            content: '';
+            display: block;
+            width: 44px;
+            height: 3px;
+            background: #e50914;
+            border-radius: 2px;
+            margin-top: 0.4rem;
+        }
+
+        .tbl-wrapper {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            background: #222;
+            color: #777;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 0.85rem 1rem;
+            border-bottom: 2px solid #2a2a2a;
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid #1e1e1e;
+            font-size: 0.88rem;
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .col-id {
+            color: #f5c518;
+            font-weight: 700;
+            font-family: monospace;
+            font-size: 0.82rem;
+        }
+
+        .col-price {
+            color: #6fcf97;
+            font-weight: 700;
+        }
+
+        .badge-completed {
+            background: rgba(40, 167, 69, 0.18);
+            color: #6fcf97;
+            border: 1px solid rgba(40, 167, 69, 0.3);
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .badge-pending {
+            background: rgba(245, 197, 24, 0.15);
+            color: #f5c518;
+            border: 1px solid rgba(245, 197, 24, 0.3);
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .badge-failed {
+            background: rgba(220, 53, 69, 0.18);
+            color: #f87171;
+            border: 1px solid rgba(220, 53, 69, 0.3);
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .badge-refunded {
+            background: rgba(23, 162, 184, 0.18);
+            color: #67e8f9;
+            border: 1px solid rgba(23, 162, 184, 0.3);
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .method-badge {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid #2a2a2a;
+            color: #aaa;
+            padding: 0.18rem 0.55rem;
+            border-radius: 5px;
+            font-size: 0.78rem;
+        }
+
+        .btn-upd {
+            background: rgba(245, 197, 24, 0.1);
+            color: #f5c518;
+            border: 1px solid rgba(245, 197, 24, 0.25);
+            padding: 0.28rem 0.6rem;
+            border-radius: 5px;
+            font-size: 0.78rem;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-del {
+            background: rgba(220, 53, 69, 0.1);
+            color: #f87171;
+            border: 1px solid rgba(220, 53, 69, 0.25);
+            padding: 0.28rem 0.6rem;
+            border-radius: 5px;
+            font-size: 0.78rem;
+            text-decoration: none;
+        }
+
+        .btn-view {
+            background: rgba(255, 255, 255, 0.06);
+            color: #ccc;
+            border: 1px solid #333;
+            padding: 0.28rem 0.6rem;
+            border-radius: 5px;
+            font-size: 0.78rem;
+            text-decoration: none;
+        }
+
+        .search-inp {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: #fff;
+            border-radius: 8px;
+            padding: 0.5rem 0.9rem;
+            font-size: 0.85rem;
+        }
+
+        .search-inp:focus {
+            outline: none;
+            border-color: #e50914;
+        }
+
+        .search-inp::placeholder {
+            color: #555;
+        }
+
+        .alert-err {
+            background: rgba(220, 53, 69, 0.12);
+            border: 1px solid rgba(220, 53, 69, 0.35);
+            color: #f87171;
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+            font-size: 0.88rem;
+        }
+
+        .alert-ok {
+            background: rgba(40, 167, 69, 0.12);
+            border: 1px solid rgba(40, 167, 69, 0.35);
+            color: #6fcf97;
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+            font-size: 0.88rem;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #444;
+        }
+
+        /* Modal */
+        .modal-content {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            color: #fff;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        .modal-footer {
+            border-top: 1px solid #2a2a2a;
+        }
+
+        .form-select {
+            background: #111;
+            border: 1px solid #333;
+            color: #fff;
+            border-radius: 8px;
+            padding: 0.6rem 0.9rem;
+        }
+
+        .form-select option {
+            background: #1a1a1a;
+        }
+
+        .form-select:focus {
+            border-color: #e50914;
+            outline: none;
+            box-shadow: none;
+        }
+
+        .btn-modal-save {
+            background: #e50914;
+            border: none;
+            color: #fff;
+            padding: 0.55rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 700;
+        }
+
+        .btn-modal-save:hover {
+            background: #b0060f;
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="topbar">
+        <div class="container d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center">
+                <a class="brand" href="/admin/dashboard">🎬 Cine<span>Book</span></a>
+                <span class="admin-badge">ADMIN</span>
+            </div>
+            <div class="d-flex gap-3 align-items-center">
+                <a href="/admin/dashboard" style="color:#aaa;font-size:0.85rem;text-decoration:none;">Dashboard</a>
+                <a href="/logout" class="btn btn-sm"
+                    style="background:#222;color:#aaa;border:1px solid #333;">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container flex-grow-1 py-4 pb-5">
+
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+            <div>
+                <h1 class="page-title">💳 Payment Management</h1>
+                <p style="color:#666;font-size:0.85rem;margin-top:0.5rem;">View and manage all payment records.</p>
+            </div>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert-err mb-3" th:text="${errorMessage}"></div>
+        <div th:if="${successMessage}" class="alert-ok  mb-3" th:text="${successMessage}"></div>
+
+        <div class="mb-3">
+            <input type="text" id="searchInput" class="search-inp" placeholder="🔍  Search by ID, method, status..."
+                style="width:290px;" oninput="filterTable()" />
+        </div>
+
+        <div class="empty" th:if="${payments == null or payments.isEmpty()}">
+            <div style="font-size:3rem;margin-bottom:0.5rem;">💳</div>
+            <p>No payment records found.</p>
+        </div>
+
+        <div class="tbl-wrapper" th:if="${payments != null and !payments.isEmpty()}">
+            <table id="paymentsTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Payment ID</th>
+                        <th>Booking ID</th>
+                        <th>Amount</th>
+                        <th>Method</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="p, i : ${payments}">
+                        <td style="color:#555;" th:text="${i.count}"></td>
+                        <td class="col-id" th:text="${p.paymentId}"></td>
+                        <td style="color:#aaa;font-family:monospace;font-size:0.82rem;" th:text="${p.bookingId}"></td>
+                        <td class="col-price" th:text="'LKR ' + ${#numbers.formatDecimal(p.amount,1,2)}"></td>
+                        <td>
+                            <span class="method-badge"
+                                th:text="${(p.paymentMethod == 'Card' ? '💳 ' : (p.paymentMethod == 'Cash' ? '💵 ' : '📱 ')) + p.paymentMethod}">
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge-completed" th:if="${p.paymentStatus == 'Completed'}">✓ Completed</span>
+                            <span class="badge-pending" th:if="${p.paymentStatus == 'Pending'}">⏳ Pending</span>
+                            <span class="badge-failed" th:if="${p.paymentStatus == 'Failed'}">✕ Failed</span>
+                            <span class="badge-refunded" th:if="${p.paymentStatus == 'Refunded'}">↩ Refunded</span>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a th:href="@{/payments/ticket/{id}(id=${p.paymentId})}" class="btn-view">Ticket</a>
+                                <button class="btn-upd"
+                                    th:attr="onclick='openModal(\'' + ${p.paymentId} + '\', \'' + ${p.paymentStatus} + '\')'">
+                                    Update
+                                </button>
+                                <a th:href="@{/payments/delete/{id}(id=${p.paymentId})}" class="btn-del"
+                                    onclick="return confirm('Are you sure you want to delete this payment?');">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="mt-2" style="color:#555;font-size:0.82rem;" th:if="${payments != null}"
+            th:text="${payments.size()} + ' payment(s) total'"></p>
+    </main>
+
+    <!-- Status Update Modal -->
+    <div class="modal fade" id="updateModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" style="font-size:1rem;font-weight:700;">Update Payment Status</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form action="/payments/update" method="post">
+                    <div class="modal-body">
+                        <input type="hidden" name="paymentId" id="modalPaymentId" />
+                        <p style="color:#aaa;font-size:0.85rem;margin-bottom:0.75rem;">
+                            Payment ID: <span id="modalPaymentIdDisplay"
+                                style="color:#f5c518;font-family:monospace;font-weight:700;"></span>
+                        </p>
+                        <label style="color:#aaa;font-size:0.85rem;margin-bottom:0.3rem;display:block;">New
+                            Status</label>
+                        <select class="form-select" name="paymentStatus" id="modalStatus">
+                            <option value="Completed">✓ Completed</option>
+                            <option value="Pending">⏳ Pending</option>
+                            <option value="Failed">✕ Failed</option>
+                            <option value="Refunded">↩ Refunded</option>
+                        </select>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-sm" data-bs-dismiss="modal"
+                            style="background:#222;color:#aaa;border:1px solid #333;">Cancel</button>
+                        <button type="submit" class="btn-modal-save">💾 Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <footer
+        style="background:#111;border-top:1px solid #1e1e1e;padding:1.2rem 0;text-align:center;color:#555;font-size:0.82rem;margin-top:auto;">
+        🎬 <strong style="color:#777;">CineBook Admin</strong> — SE1020 OOP Assignment &copy; 2026
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function filterTable() {
+            const kw = document.getElementById('searchInput').value.toLowerCase();
+            document.querySelectorAll('#paymentsTable tbody tr').forEach(function (row) {
+                row.style.display = row.innerText.toLowerCase().includes(kw) ? '' : 'none';
+            });
+        }
+
+        function openModal(paymentId, currentStatus) {
+            document.getElementById('modalPaymentId').value = paymentId;
+            document.getElementById('modalPaymentIdDisplay').textContent = paymentId;
+            document.getElementById('modalStatus').value = currentStatus;
+            new bootstrap.Modal(document.getElementById('updateModal')).show();
+        }
+    </script>
+</body>
+
+</html>

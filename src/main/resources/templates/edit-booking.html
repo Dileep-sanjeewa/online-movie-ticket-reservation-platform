@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Edit Booking - CineBook Admin</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="/css/style.css"/>
+    <style>
+        body { background:#0d0d0d; color:#fff; min-height:100vh; display:flex; flex-direction:column; }
+        .topbar { background:rgba(13,13,13,0.97); border-bottom:1px solid #222; padding:0.75rem 0; }
+        .brand { color:#e50914; font-size:1.3rem; font-weight:800; text-decoration:none; }
+        .brand span { color:#fff; }
+        .admin-badge { background:rgba(245,197,24,0.15); color:#f5c518; font-size:0.68rem; font-weight:700; padding:0.18rem 0.5rem; border-radius:4px; margin-left:0.4rem; }
+        .form-card { background:#1a1a1a; border:1px solid #2a2a2a; border-radius:14px; padding:2.2rem; max-width:600px; }
+        .page-title { font-size:1.6rem; font-weight:800; }
+        .page-title::after { content:''; display:block; width:44px; height:3px; background:#e50914; border-radius:2px; margin-top:0.35rem; }
+        .form-label { color:#aaa; font-size:0.875rem; font-weight:500; margin-bottom:0.3rem; }
+        .form-control, .form-select {
+            background:#111; border:1px solid #333; color:#fff;
+            border-radius:8px; padding:0.65rem 0.9rem; font-size:0.9rem;
+            transition:border-color 0.2s;
+        }
+        .form-control:focus, .form-select:focus {
+            background:#1a1a1a; border-color:#e50914;
+            box-shadow:0 0 0 3px rgba(229,9,20,0.15); color:#fff; outline:none;
+        }
+        .form-control::placeholder { color:#555; }
+        .form-select option { background:#1a1a1a; }
+        .btn-save { background:#e50914; border:none; color:#fff; padding:0.7rem 2rem; border-radius:8px; font-weight:700; font-size:0.95rem; transition:background 0.2s; }
+        .btn-save:hover { background:#b0060f; }
+        .btn-cancel { background:#222; border:1px solid #333; color:#aaa; padding:0.7rem 1.5rem; border-radius:8px; font-weight:600; font-size:0.95rem; text-decoration:none; }
+        .id-badge { background:rgba(245,197,24,0.1); border:1px solid rgba(245,197,24,0.25); color:#f5c518; font-family:monospace; padding:0.3rem 0.8rem; border-radius:6px; font-size:0.88rem; }
+        .invalid-feedback { font-size:0.78rem; }
+        .field-hint { color:#555; font-size:0.77rem; margin-top:0.2rem; }
+    </style>
+</head>
+<body>
+<nav class="topbar">
+    <div class="container d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center">
+            <a class="brand" href="/admin/dashboard">🎬 Cine<span>Book</span></a>
+            <span class="admin-badge">ADMIN</span>
+        </div>
+        <div class="d-flex gap-3 align-items-center">
+            <a href="/bookings" style="color:#aaa;font-size:0.85rem;text-decoration:none;">← All Bookings</a>
+            <a href="/logout" class="btn btn-sm" style="background:#222;color:#aaa;border:1px solid #333;">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4 flex-grow-1">
+    <div class="mb-4">
+        <h1 class="page-title">✏️ Edit Booking</h1>
+        <p style="color:#666;font-size:0.85rem;margin-top:0.5rem;">
+            Editing: <span class="id-badge" th:text="${booking != null ? booking.bookingId : ''}"></span>
+        </p>
+    </div>
+
+    <div class="form-card" th:if="${booking != null}">
+        <form id="editBookingForm" action="/bookings/update" method="post" novalidate>
+
+            <input type="hidden" name="bookingId" th:value="${booking.bookingId}"/>
+
+            <div class="row g-3">
+
+                <!-- User ID -->
+                <div class="col-md-6">
+                    <label for="userId" class="form-label">User ID</label>
+                    <input type="text" class="form-control" id="userId" name="userId"
+                           th:value="${booking.userId}" required/>
+                </div>
+
+                <!-- Movie ID -->
+                <div class="col-md-6">
+                    <label for="movieId" class="form-label">Movie ID</label>
+                    <input type="text" class="form-control" id="movieId" name="movieId"
+                           th:value="${booking.movieId}" required/>
+                </div>
+
+                <!-- Showtime ID -->
+                <div class="col-md-6">
+                    <label for="showtimeId" class="form-label">Showtime ID</label>
+                    <input type="text" class="form-control" id="showtimeId" name="showtimeId"
+                           th:value="${booking.showtimeId}" required/>
+                </div>
+
+                <!-- Status -->
+                <div class="col-md-6">
+                    <label for="status" class="form-label">Status</label>
+                    <select class="form-select" id="status" name="status" required>
+                        <option value="Confirmed" th:selected="${booking.status == 'Confirmed'}">Confirmed</option>
+                        <option value="Pending"   th:selected="${booking.status == 'Pending'}">Pending</option>
+                        <option value="Cancelled" th:selected="${booking.status == 'Cancelled'}">Cancelled</option>
+                    </select>
+                </div>
+
+                <!-- Selected Seats -->
+                <div class="col-12">
+                    <label for="selectedSeats" class="form-label">Selected Seats</label>
+                    <input type="text" class="form-control" id="selectedSeats" name="selectedSeats"
+                           th:value="${booking.selectedSeats}" required
+                           placeholder="e.g. A1-A2-B3"/>
+                    <p class="field-hint">Dash-separated seat labels (e.g. A1-A2-B3)</p>
+                </div>
+
+                <!-- Number of Tickets -->
+                <div class="col-md-6">
+                    <label for="numberOfTickets" class="form-label">Number of Tickets</label>
+                    <input type="number" class="form-control" id="numberOfTickets" name="numberOfTickets"
+                           th:value="${booking.numberOfTickets}" required min="1" max="15"/>
+                </div>
+
+                <!-- Total Amount -->
+                <div class="col-md-6">
+                    <label for="totalAmount" class="form-label">Total Amount (LKR)</label>
+                    <input type="number" class="form-control" id="totalAmount" name="totalAmount"
+                           th:value="${booking.totalAmount}" required min="0" step="0.01"/>
+                </div>
+
+            </div>
+
+            <div class="d-flex gap-3 mt-4">
+                <button type="submit" class="btn-save">💾 Save Changes</button>
+                <a href="/bookings" class="btn-cancel">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <div th:if="${booking == null}" style="color:#f87171;">
+        ⚠️ Booking not found. <a href="/bookings" style="color:#e50914;">Back to bookings</a>
+    </div>
+</main>
+
+<footer style="background:#111;border-top:1px solid #222;padding:1rem 0;text-align:center;color:#555;font-size:0.82rem;margin-top:auto;">
+    🎬 <strong style="color:#777;">CineBook Admin</strong> — SE1020 OOP Assignment &copy; 2026
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    (function () {
+        'use strict';
+        const form = document.getElementById('editBookingForm');
+        if (form) {
+            form.addEventListener('submit', function (event) {
+                if (!form.checkValidity()) { event.preventDefault(); event.stopPropagation(); }
+                form.classList.add('was-validated');
+            }, false);
+        }
+    })();
+</script>
+</body>
+</html>

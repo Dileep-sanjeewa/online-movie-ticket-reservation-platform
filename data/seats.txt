@@ -1,0 +1,19 @@
+# seats.txt - Format: showId,seatNo,status
+S001,A1,Reserved
+S001,A2,Reserved
+S001,A3,Available
+S001,A4,Available
+S001,A5,Available
+S001,B1,Available
+S001,B2,Available
+S002,A1,Reserved
+S002,A2,Reserved
+S002,A3,Reserved
+S002,A4,Reserved
+S002,A5,Reserved
+S002,B1,Available
+S002,B2,Available
+S004,A1,Reserved
+S004,A2,Reserved
+S004,B1,Available
+S006,A1,Reserved

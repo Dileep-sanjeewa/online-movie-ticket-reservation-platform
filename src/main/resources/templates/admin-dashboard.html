@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Admin Dashboard - CineBook</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="/admin/dashboard">🎬 Cine<span>Book</span> <small style="color:var(--secondary);font-size:0.65rem;">ADMIN</small></a>
+        <div class="ms-auto d-flex gap-2 align-items-center">
+            <span class="text-muted-custom" style="font-size:0.9rem;" th:text="'Hello, ' + ${userName}"></span>
+            <a href="/logout" class="btn-outline-red" style="padding:0.4rem 1rem; font-size:0.85rem;">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-5">
+    <h1 class="fw-bold mb-4">Admin Dashboard <span class="text-gold">⚙️</span></h1>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <a href="/movies/add" class="text-decoration-none">
+                <div class="card-dark p-4 text-center">
+                    <div style="font-size:2.5rem; margin-bottom:0.8rem;">🎬</div>
+                    <h6 class="fw-bold">Manage Movies</h6>
+                    <p class="text-muted-custom" style="font-size:0.85rem;">Add, edit or remove movies</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="/showtimes/add" class="text-decoration-none">
+                <div class="card-dark p-4 text-center">
+                    <div style="font-size:2.5rem; margin-bottom:0.8rem;">🕐</div>
+                    <h6 class="fw-bold">Manage Showtimes</h6>
+                    <p class="text-muted-custom" style="font-size:0.85rem;">Schedule and update showtimes</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="/admin/users" class="text-decoration-none">
+                <div class="card-dark p-4 text-center">
+                    <div style="font-size:2.5rem; margin-bottom:0.8rem;">👥</div>
+                    <h6 class="fw-bold">Manage Users</h6>
+                    <p class="text-muted-custom" style="font-size:0.85rem;">View and manage customer accounts</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="/bookings/admin/all" class="text-decoration-none">
+                <div class="card-dark p-4 text-center">
+                    <div style="font-size:2.5rem; margin-bottom:0.8rem;">📋</div>
+                    <h6 class="fw-bold">Manage Bookings</h6>
+                    <p class="text-muted-custom" style="font-size:0.85rem;">View all booking records</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="/admin/payments" class="text-decoration-none">
+                <div class="card-dark p-4 text-center">
+                    <div style="font-size:2.5rem; margin-bottom:0.8rem;">💳</div>
+                    <h6 class="fw-bold">Manage Payments</h6>
+                    <p class="text-muted-custom" style="font-size:0.85rem;">View payment and ticket records</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="/reviews/admin/all" class="text-decoration-none">
+                <div class="card-dark p-4 text-center">
+                    <div style="font-size:2.5rem; margin-bottom:0.8rem;">⭐</div>
+                    <h6 class="fw-bold">Manage Reviews</h6>
+                    <p class="text-muted-custom" style="font-size:0.85rem;">Moderate movie reviews</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <div class="container">
+        <p>🎬 <strong>CineBook Admin</strong> — SE1020 OOP Assignment &copy; 2026</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

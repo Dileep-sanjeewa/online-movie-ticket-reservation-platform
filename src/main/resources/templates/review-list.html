@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>All Reviews - CineBook Admin</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <style>
+        body {
+            background: #0d0d0d;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: rgba(13, 13, 13, 0.97);
+            border-bottom: 1px solid #222;
+            padding: 0.75rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .brand {
+            color: #e50914;
+            font-size: 1.3rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .brand span {
+            color: #fff;
+        }
+
+        .admin-badge {
+            background: rgba(245, 197, 24, 0.15);
+            color: #f5c518;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 0.18rem 0.5rem;
+            border-radius: 4px;
+            margin-left: 0.4rem;
+        }
+
+        .page-title {
+            font-size: 1.7rem;
+            font-weight: 800;
+        }
+
+        .page-title::after {
+            content: '';
+            display: block;
+            width: 44px;
+            height: 3px;
+            background: #e50914;
+            border-radius: 2px;
+            margin-top: 0.4rem;
+        }
+
+        .tbl-wrapper {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            background: #222;
+            color: #777;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 0.85rem 1rem;
+            border-bottom: 2px solid #2a2a2a;
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid #1e1e1e;
+            font-size: 0.88rem;
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .col-id {
+            color: #f5c518;
+            font-weight: 700;
+            font-family: monospace;
+            font-size: 0.82rem;
+        }
+
+        .col-comment {
+            color: #aaa;
+            font-size: 0.82rem;
+            max-width: 280px;
+        }
+
+        .star-filled {
+            color: #f5c518;
+        }
+
+        .star-empty {
+            color: #333;
+        }
+
+        .btn-ae {
+            background: rgba(245, 197, 24, 0.1);
+            color: #f5c518;
+            border: 1px solid rgba(245, 197, 24, 0.25);
+            padding: 0.28rem 0.6rem;
+            border-radius: 5px;
+            font-size: 0.78rem;
+            text-decoration: none;
+        }
+
+        .btn-de {
+            background: rgba(220, 53, 69, 0.1);
+            color: #f87171;
+            border: 1px solid rgba(220, 53, 69, 0.25);
+            padding: 0.28rem 0.6rem;
+            border-radius: 5px;
+            font-size: 0.78rem;
+            text-decoration: none;
+        }
+
+        .btn-view {
+            background: rgba(255, 255, 255, 0.06);
+            color: #ccc;
+            border: 1px solid #333;
+            padding: 0.28rem 0.6rem;
+            border-radius: 5px;
+            font-size: 0.78rem;
+            text-decoration: none;
+        }
+
+        .search-inp {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: #fff;
+            border-radius: 8px;
+            padding: 0.5rem 0.9rem;
+            font-size: 0.85rem;
+        }
+
+        .search-inp:focus {
+            outline: none;
+            border-color: #e50914;
+        }
+
+        .search-inp::placeholder {
+            color: #555;
+        }
+
+        .alert-err {
+            background: rgba(220, 53, 69, 0.12);
+            border: 1px solid rgba(220, 53, 69, 0.35);
+            color: #f87171;
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+            font-size: 0.88rem;
+        }
+
+        .alert-ok {
+            background: rgba(40, 167, 69, 0.12);
+            border: 1px solid rgba(40, 167, 69, 0.35);
+            color: #6fcf97;
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+            font-size: 0.88rem;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #444;
+        }
+
+        .rating-num {
+            background: rgba(245, 197, 24, 0.12);
+            color: #f5c518;
+            font-weight: 700;
+            font-size: 0.82rem;
+            padding: 0.18rem 0.5rem;
+            border-radius: 5px;
+            border: 1px solid rgba(245, 197, 24, 0.25);
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="topbar">
+        <div class="container d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center">
+                <a class="brand" href="/admin/dashboard">🎬 Cine<span>Book</span></a>
+                <span class="admin-badge">ADMIN</span>
+            </div>
+            <div class="d-flex gap-3 align-items-center">
+                <a href="/admin/dashboard" style="color:#aaa;font-size:0.85rem;text-decoration:none;">Dashboard</a>
+                <a href="/logout" class="btn btn-sm"
+                    style="background:#222;color:#aaa;border:1px solid #333;">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container flex-grow-1 py-4 pb-5">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+            <div>
+                <h1 class="page-title">⭐ Review Management</h1>
+                <p style="color:#666;font-size:0.85rem;margin-top:0.5rem;">View and manage all movie reviews.</p>
+            </div>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert-err mb-3" th:text="${errorMessage}"></div>
+        <div th:if="${successMessage}" class="alert-ok  mb-3" th:text="${successMessage}"></div>
+
+        <div class="mb-3">
+            <input type="text" id="searchInput" class="search-inp" placeholder="🔍  Search by user, movie, rating..."
+                style="width:280px;" oninput="filterTable()" />
+        </div>
+
+        <div class="empty" th:if="${reviews == null or reviews.isEmpty()}">
+            <div style="font-size:3rem;margin-bottom:0.5rem;">⭐</div>
+            <p>No reviews found.</p>
+        </div>
+
+        <div class="tbl-wrapper" th:if="${reviews != null and !reviews.isEmpty()}">
+            <table id="reviewsTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Review ID</th>
+                        <th>User ID</th>
+                        <th>Movie ID</th>
+                        <th>Rating</th>
+                        <th>Comment</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r, i : ${reviews}">
+                        <td style="color:#555;" th:text="${i.count}"></td>
+                        <td class="col-id" th:text="${r.reviewId}"></td>
+                        <td style="color:#aaa;" th:text="${r.userId}"></td>
+                        <td style="color:#aaa;font-family:monospace;" th:text="${r.movieId}"></td>
+                        <td>
+                            <div class="d-flex align-items-center gap-1">
+                                <span class="rating-num" th:text="${r.rating} + '/5'"></span>
+                                <span>
+                                    <th:block th:each="i : ${#numbers.sequence(1,5)}">
+                                        <span th:if="${i <= r.rating}" class="star-filled">★</span>
+                                        <span th:if="${i > r.rating}" class="star-empty">★</span>
+                                    </th:block>
+                                </span>
+                            </div>
+                        </td>
+                        <td class="col-comment">
+                            <span
+                                th:text="${r.comment.length() > 60 ? r.comment.substring(0,60) + '...' : r.comment}"></span>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a th:href="@{/reviews/movie/{id}(id=${r.movieId})}" class="btn-view">Movie</a>
+                                <a th:href="@{/reviews/edit/{id}(id=${r.reviewId})}" class="btn-ae">Edit</a>
+                                <a th:href="@{/reviews/delete/{id}(id=${r.reviewId})}" class="btn-de"
+                                    onclick="return confirm('Are you sure you want to delete this review?');">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="mt-2" style="color:#555;font-size:0.82rem;" th:if="${reviews != null}"
+            th:text="${reviews.size()} + ' review(s) total'"></p>
+    </main>
+
+    <footer
+        style="background:#111;border-top:1px solid #1e1e1e;padding:1.2rem 0;text-align:center;color:#555;font-size:0.82rem;margin-top:auto;">
+        🎬 <strong style="color:#777;">CineBook Admin</strong> — SE1020 OOP Assignment &copy; 2026
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function filterTable() {
+            const kw = document.getElementById('searchInput').value.toLowerCase();
+            document.querySelectorAll('#reviewsTable tbody tr').forEach(function (row) {
+                row.style.display = row.innerText.toLowerCase().includes(kw) ? '' : 'none';
+            });
+        }
+    </script>
+</body>
+
+</html>

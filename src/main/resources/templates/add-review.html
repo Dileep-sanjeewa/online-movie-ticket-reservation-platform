@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Write a Review - CineBook</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="/css/style.css"/>
+    <style>
+        body { background:#0d0d0d; color:#fff; min-height:100vh; display:flex; flex-direction:column; }
+        .topbar { background:rgba(13,13,13,0.97); border-bottom:1px solid #222; padding:0.75rem 0; position:sticky; top:0; z-index:999; }
+        .brand { color:#e50914; font-size:1.35rem; font-weight:800; text-decoration:none; }
+        .brand span { color:#fff; }
+        .nav-lnk { color:#aaa; font-size:0.88rem; text-decoration:none; padding:0.35rem 0.7rem; border-radius:6px; }
+        .nav-lnk:hover { color:#fff; background:rgba(255,255,255,0.07); }
+        .page-title { font-size:1.6rem; font-weight:800; }
+        .page-title::after { content:''; display:block; width:44px; height:3px; background:#e50914; border-radius:2px; margin-top:0.35rem; }
+        .form-card { background:#1a1a1a; border:1px solid #2a2a2a; border-radius:14px; padding:2.2rem; max-width:580px; }
+        .form-label { color:#aaa; font-size:0.875rem; font-weight:500; margin-bottom:0.3rem; }
+        .form-control, .form-select {
+            background:#111; border:1px solid #333; color:#fff;
+            border-radius:8px; padding:0.65rem 0.9rem; font-size:0.9rem;
+            transition:border-color 0.2s;
+        }
+        .form-control:focus, .form-select:focus { background:#1a1a1a; border-color:#e50914; box-shadow:0 0 0 3px rgba(229,9,20,0.15); color:#fff; outline:none; }
+        .form-control::placeholder { color:#555; }
+        .form-select option { background:#1a1a1a; }
+        textarea.form-control { resize:vertical; min-height:110px; }
+        .btn-save { background:#e50914; border:none; color:#fff; padding:0.7rem 2rem; border-radius:8px; font-weight:700; font-size:0.95rem; transition:background 0.2s,transform 0.15s; }
+        .btn-save:hover { background:#b0060f; transform:translateY(-1px); }
+        .btn-cancel { background:#222; border:1px solid #333; color:#aaa; padding:0.7rem 1.5rem; border-radius:8px; font-weight:600; font-size:0.95rem; text-decoration:none; }
+        .btn-cancel:hover { background:#2a2a2a; color:#fff; }
+        .invalid-feedback { font-size:0.78rem; }
+        .alert-err { background:rgba(220,53,69,0.12); border:1px solid rgba(220,53,69,0.35); color:#f87171; border-radius:8px; padding:0.8rem 1rem; font-size:0.88rem; }
+
+        /* ── Star Rating Widget ── */
+        .star-rating { display:flex; flex-direction:row-reverse; gap:4px; justify-content:flex-end; }
+        .star-rating input { display:none; }
+        .star-rating label {
+            font-size:2.2rem; color:#333; cursor:pointer;
+            transition:color 0.15s, transform 0.1s;
+            line-height:1;
+        }
+        .star-rating label:hover,
+        .star-rating label:hover ~ label,
+        .star-rating input:checked ~ label {
+            color:#f5c518;
+        }
+        .star-rating label:hover { transform:scale(1.15); }
+        .star-hint { color:#555; font-size:0.78rem; margin-top:0.3rem; }
+        #ratingDisplay { color:#f5c518; font-weight:700; font-size:0.9rem; margin-top:0.25rem; min-height:1.2rem; }
+    </style>
+</head>
+<body>
+
+<nav class="topbar">
+    <div class="container d-flex align-items-center justify-content-between">
+        <a class="brand" href="/">🎬 Cine<span>Book</span></a>
+        <div class="d-flex gap-2 align-items-center">
+            <a href="/movies" class="nav-lnk">Movies</a>
+            <a href="/logout" class="btn btn-sm ms-1" style="background:#222;color:#aaa;border:1px solid #333;font-size:0.78rem;">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<main class="container flex-grow-1 py-4 pb-5">
+    <div class="mb-4">
+        <h1 class="page-title">✍️ Write a Review</h1>
+        <p style="color:#666;font-size:0.85rem;margin-top:0.5rem;">Share your experience with other movie-goers.</p>
+    </div>
+
+    <div th:if="${errorMessage}" class="alert-err mb-3" th:text="${errorMessage}"></div>
+
+    <div class="form-card">
+        <form id="addReviewForm" action="/reviews/add" method="post" novalidate>
+
+            <!-- Movie selector -->
+            <div class="mb-3">
+                <label for="movieId" class="form-label">Movie <span style="color:#e50914;">*</span></label>
+                <select class="form-select" id="movieId" name="movieId" required>
+                    <option value="" disabled selected>Select a movie to review...</option>
+                    <option th:each="m : ${movies}"
+                            th:value="${m.movieId}"
+                            th:text="${m.title + ' (' + m.status + ')'}"
+                            th:selected="${preselectedMovie != null and m.movieId == preselectedMovie}">
+                    </option>
+                </select>
+                <div class="invalid-feedback">Please select a movie.</div>
+            </div>
+
+            <!-- ── Star Rating ── -->
+            <div class="mb-3">
+                <label class="form-label">Your Rating <span style="color:#e50914;">*</span></label>
+                <div class="star-rating" id="starRating">
+                    <input type="radio" id="s5" name="rating" value="5" required/>
+                    <label for="s5" title="5 stars - Outstanding">★</label>
+                    <input type="radio" id="s4" name="rating" value="4"/>
+                    <label for="s4" title="4 stars - Very Good">★</label>
+                    <input type="radio" id="s3" name="rating" value="3"/>
+                    <label for="s3" title="3 stars - Average">★</label>
+                    <input type="radio" id="s2" name="rating" value="2"/>
+                    <label for="s2" title="2 stars - Below Average">★</label>
+                    <input type="radio" id="s1" name="rating" value="1"/>
+                    <label for="s1" title="1 star - Poor">★</label>
+                </div>
+                <div id="ratingDisplay"></div>
+                <p class="star-hint">Click a star to set your rating (1 = Poor, 5 = Outstanding)</p>
+            </div>
+
+            <!-- Comment -->
+            <div class="mb-4">
+                <label for="comment" class="form-label">Your Review <span style="color:#e50914;">*</span></label>
+                <textarea class="form-control" id="comment" name="comment"
+                          placeholder="Tell us what you thought about this movie..."
+                          required minlength="10" maxlength="500"></textarea>
+                <div class="invalid-feedback">Please write at least 10 characters.</div>
+                <div style="text-align:right;color:#555;font-size:0.75rem;margin-top:0.25rem;">
+                    <span id="charCount">0</span>/500
+                </div>
+            </div>
+
+            <div class="d-flex gap-3">
+                <button type="submit" class="btn-save">⭐ Submit Review</button>
+                <a href="/movies" class="btn-cancel">Cancel</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer style="background:#111;border-top:1px solid #1e1e1e;padding:1.2rem 0;text-align:center;color:#555;font-size:0.82rem;margin-top:auto;">
+    🎬 <strong style="color:#777;">CineBook</strong> — SE1020 OOP Assignment &copy; 2026
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Star rating label descriptions
+    const ratingLabels = {
+        1:'⭐ Poor — Not worth watching',
+        2:'⭐⭐ Below Average — Had some issues',
+        3:'⭐⭐⭐ Average — Decent watch',
+        4:'⭐⭐⭐⭐ Very Good — Highly recommend',
+        5:'⭐⭐⭐⭐⭐ Outstanding — Must watch!'
+    };
+
+    // Update display when star is clicked
+    document.querySelectorAll('#starRating input').forEach(function (input) {
+        input.addEventListener('change', function () {
+            document.getElementById('ratingDisplay').textContent = ratingLabels[this.value] || '';
+        });
+    });
+
+    // Character counter for comment
+    const commentEl = document.getElementById('comment');
+    commentEl.addEventListener('input', function () {
+        document.getElementById('charCount').textContent = this.value.length;
+    });
+
+    // Bootstrap validation
+    (function () {
+        'use strict';
+        const form = document.getElementById('addReviewForm');
+        form.addEventListener('submit', function (event) {
+            if (!form.checkValidity()) { event.preventDefault(); event.stopPropagation(); }
+            form.classList.add('was-validated');
+        }, false);
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+# ### Maven ###
+# target/
+
+# ### IntelliJ IDEA ###
+# .idea/
+# *.iml
+# *.iws
+# *.ipr
+# out/
+
+# ### Eclipse / STS ###
+# .apt_generated
+# .classpath
+# .factorypath
+# .project
+# .settings
+# .springBeans
+# .sts4-cache
+
+# ### NetBeans ###
+# /nbproject/private/
+# /nbbuild/
+# /dist/
+# /nbdist/
+# /.nb-gradle/
+
+# ### Logs ###
+# logs/
+# *.log
+
+# ### OS Files ###
+# .DS_Store
+
+# ### Explicitly Do Not Ignore ###
+# !src/
+# !pom.xml
+# !README.md
+# !data/
+
+HELP.md
+
+### Maven ###
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Logs ###
+logs/
+*.log
+
+### OS Files ###
+.DS_Store
+Thumbs.db
+
+### Keep project files ###
+!src/
+!pom.xml
+!README.md
+!data/
+!data/**

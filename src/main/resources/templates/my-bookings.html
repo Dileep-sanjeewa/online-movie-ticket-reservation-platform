@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Bookings - CineBook</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <style>
+        body {
+            background: #0d0d0d;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: rgba(13, 13, 13, 0.97);
+            border-bottom: 1px solid #222;
+            padding: 0.75rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .brand {
+            color: #e50914;
+            font-size: 1.35rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .brand span {
+            color: #fff;
+        }
+
+        .nav-lnk {
+            color: #aaa;
+            font-size: 0.88rem;
+            text-decoration: none;
+            padding: 0.35rem 0.7rem;
+            border-radius: 6px;
+        }
+
+        .nav-lnk:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 800;
+        }
+
+        .page-title::after {
+            content: '';
+            display: block;
+            width: 44px;
+            height: 3px;
+            background: #e50914;
+            border-radius: 2px;
+            margin-top: 0.4rem;
+        }
+
+        .tbl-wrapper {
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            background: #222;
+            color: #777;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 0.85rem 1rem;
+            border-bottom: 2px solid #2a2a2a;
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid #1e1e1e;
+            font-size: 0.88rem;
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .col-id {
+            color: #f5c518;
+            font-weight: 700;
+            font-family: monospace;
+            font-size: 0.82rem;
+        }
+
+        .col-seats {
+            color: #e50914;
+            font-weight: 700;
+            font-size: 0.82rem;
+        }
+
+        .col-price {
+            color: #6fcf97;
+            font-weight: 700;
+        }
+
+        .badge-confirmed {
+            background: rgba(40, 167, 69, 0.18);
+            color: #6fcf97;
+            border: 1px solid rgba(40, 167, 69, 0.3);
+            padding: 0.22rem 0.65rem;
+            border-radius: 20px;
+            font-size: 0.73rem;
+            font-weight: 700;
+        }
+
+        .badge-cancelled {
+            background: rgba(220, 53, 69, 0.18);
+            color: #f87171;
+            border: 1px solid rgba(220, 53, 69, 0.3);
+            padding: 0.22rem 0.65rem;
+            border-radius: 20px;
+            font-size: 0.73rem;
+            font-weight: 700;
+        }
+
+        .badge-pending {
+            background: rgba(245, 197, 24, 0.15);
+            color: #f5c518;
+            border: 1px solid rgba(245, 197, 24, 0.3);
+            padding: 0.22rem 0.65rem;
+            border-radius: 20px;
+            font-size: 0.73rem;
+            font-weight: 700;
+        }
+
+        .btn-view {
+            background: rgba(255, 255, 255, 0.06);
+            color: #ccc;
+            border: 1px solid #333;
+            padding: 0.3rem 0.7rem;
+            border-radius: 5px;
+            font-size: 0.78rem;
+            text-decoration: none;
+        }
+
+        .btn-cancel-lnk {
+            background: rgba(220, 53, 69, 0.1);
+            color: #f87171;
+            border: 1px solid rgba(220, 53, 69, 0.25);
+            padding: 0.3rem 0.7rem;
+            border-radius: 5px;
+            font-size: 0.78rem;
+            text-decoration: none;
+        }
+
+        .alert-err {
+            background: rgba(220, 53, 69, 0.12);
+            border: 1px solid rgba(220, 53, 69, 0.35);
+            color: #f87171;
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+            font-size: 0.88rem;
+        }
+
+        .alert-ok {
+            background: rgba(40, 167, 69, 0.12);
+            border: 1px solid rgba(40, 167, 69, 0.35);
+            color: #6fcf97;
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+            font-size: 0.88rem;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #444;
+        }
+
+        .empty .icon {
+            font-size: 3.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .btn-browse {
+            background: #e50914;
+            border: none;
+            color: #fff;
+            padding: 0.55rem 1.4rem;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-block;
+            transition: background 0.2s;
+        }
+
+        .btn-browse:hover {
+            background: #b0060f;
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="topbar">
+        <div class="container d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <a class="brand" href="/">🎬 Cine<span>Book</span></a>
+            <div class="d-flex gap-1 align-items-center flex-wrap">
+                <a href="/movies" class="nav-lnk">Movies</a>
+                <a href="/bookings/my" class="nav-lnk" style="color:#fff;">My Bookings</a>
+                <span style="color:#555;font-size:0.82rem;" th:text="'Hi, ' + ${sessionUserName}"></span>
+                <a href="/logout" class="btn btn-sm ms-2"
+                    style="background:#222;color:#aaa;border:1px solid #333;font-size:0.78rem;">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container flex-grow-1 py-4 pb-5">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+            <div>
+                <h1 class="page-title">🎟️ My Bookings</h1>
+                <p style="color:#666;font-size:0.85rem;margin-top:0.5rem;">View and manage your movie ticket bookings.
+                </p>
+            </div>
+            <a href="/movies" class="btn-browse">+ Book New Ticket</a>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert-err mb-3" th:text="${errorMessage}"></div>
+        <div th:if="${successMessage}" class="alert-ok  mb-3" th:text="${successMessage}"></div>
+
+        <div th:if="${bookings == null or bookings.isEmpty()}">
+            <div class="empty">
+                <div class="icon">🎬</div>
+                <h5 class="mb-2">No bookings yet</h5>
+                <p style="color:#555;">Browse movies and book your first ticket!</p>
+                <a href="/movies" class="btn-browse mt-2">Browse Movies</a>
+            </div>
+        </div>
+
+        <div class="tbl-wrapper" th:if="${bookings != null and !bookings.isEmpty()}">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Show ID</th>
+                        <th>Movie ID</th>
+                        <th>Seats</th>
+                        <th>Tickets</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="b : ${bookings}">
+                        <td class="col-id" th:text="${b.bookingId}"></td>
+                        <td style="color:#aaa;font-size:0.82rem;" th:text="${b.showtimeId}"></td>
+                        <td style="color:#aaa;font-size:0.82rem;" th:text="${b.movieId}"></td>
+                        <td class="col-seats" th:text="${b.selectedSeats.replace('-', ' · ')}"></td>
+                        <td style="text-align:center;" th:text="${b.numberOfTickets}"></td>
+                        <td class="col-price" th:text="'LKR ' + ${#numbers.formatDecimal(b.totalAmount,1,2)}"></td>
+                        <td>
+                            <span class="badge-confirmed" th:if="${b.status == 'Confirmed'}">● Confirmed</span>
+                            <span class="badge-cancelled" th:if="${b.status == 'Cancelled'}">✕ Cancelled</span>
+                            <span class="badge-pending" th:if="${b.status == 'Pending'}">⏳ Pending</span>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a th:href="@{/bookings/confirmation/{id}(id=${b.bookingId})}" class="btn-view">View</a>
+                                <a th:href="@{/bookings/cancel/{id}(id=${b.bookingId})}" class="btn-cancel-lnk"
+                                    th:if="${b.status != 'Cancelled'}"
+                                    onclick="return confirm('Are you sure you want to cancel this booking?');">Cancel</a>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="mt-2" style="color:#555;font-size:0.82rem;" th:if="${bookings != null and !bookings.isEmpty()}"
+            th:text="${bookings.size()} + ' booking(s) found'"></p>
+    </main>
+
+    <footer
+        style="background:#111;border-top:1px solid #1e1e1e;padding:1.2rem 0;text-align:center;color:#555;font-size:0.82rem;margin-top:auto;">
+        🎬 <strong style="color:#777;">CineBook</strong> — SE1020 OOP Assignment &copy; 2026
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

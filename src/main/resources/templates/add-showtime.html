@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Add Showtime - CineBook Admin</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="/css/style.css"/>
+    <style>
+        body { background:#0d0d0d; color:#fff; min-height:100vh; display:flex; flex-direction:column; }
+        .topbar { background:rgba(13,13,13,0.97); border-bottom:1px solid #222; padding:0.75rem 0; }
+        .brand  { color:#e50914; font-size:1.3rem; font-weight:800; text-decoration:none; }
+        .brand span { color:#fff; }
+        .admin-badge { background:rgba(245,197,24,0.15); color:#f5c518; font-size:0.68rem; font-weight:700; padding:0.18rem 0.5rem; border-radius:4px; margin-left:0.4rem; }
+        .form-card { background:#1a1a1a; border:1px solid #2a2a2a; border-radius:14px; padding:2.2rem; max-width:580px; }
+        .page-title { font-size:1.6rem; font-weight:800; }
+        .page-title::after { content:''; display:block; width:44px; height:3px; background:#e50914; border-radius:2px; margin-top:0.35rem; }
+        .form-label { color:#aaa; font-size:0.875rem; font-weight:500; margin-bottom:0.3rem; }
+        .form-control, .form-select {
+            background:#111; border:1px solid #333; color:#fff;
+            border-radius:8px; padding:0.65rem 0.9rem; font-size:0.9rem;
+            transition:border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-control:focus, .form-select:focus {
+            background:#1a1a1a; border-color:#e50914;
+            box-shadow:0 0 0 3px rgba(229,9,20,0.15); color:#fff; outline:none;
+        }
+        .form-control::placeholder { color:#555; }
+        .form-control.is-invalid, .form-select.is-invalid { border-color:#dc3545; }
+        .form-select option { background:#1a1a1a; }
+        .btn-save { background:#e50914; border:none; color:#fff; padding:0.7rem 2rem; border-radius:8px; font-weight:700; font-size:0.95rem; transition:background 0.2s,transform 0.15s; }
+        .btn-save:hover { background:#b0060f; transform:translateY(-1px); }
+        .btn-cancel { background:#222; border:1px solid #333; color:#aaa; padding:0.7rem 1.5rem; border-radius:8px; font-weight:600; font-size:0.95rem; text-decoration:none; transition:background 0.2s; }
+        .btn-cancel:hover { background:#2a2a2a; color:#fff; }
+        .invalid-feedback { font-size:0.78rem; }
+        .field-hint { color:#555; font-size:0.77rem; margin-top:0.2rem; }
+        .price-prefix { background:#222; border:1px solid #333; border-right:none; color:#777; padding:0.65rem 0.9rem; border-radius:8px 0 0 8px; font-size:0.9rem; }
+        .input-group .form-control { border-radius:0 8px 8px 0!important; }
+    </style>
+</head>
+<body>
+
+<nav class="topbar">
+    <div class="container d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center">
+            <a class="brand" href="/admin/dashboard">🎬 Cine<span>Book</span></a>
+            <span class="admin-badge">ADMIN</span>
+        </div>
+        <div class="d-flex gap-3 align-items-center">
+            <a href="/showtimes" style="color:#aaa;font-size:0.85rem;text-decoration:none;">← Showtimes</a>
+            <a href="/logout" class="btn btn-sm" style="background:#222;color:#aaa;border:1px solid #333;">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4 flex-grow-1">
+    <div class="mb-4">
+        <h1 class="page-title">🕐 Add New Showtime</h1>
+        <p style="color:#666;font-size:0.85rem;margin-top:0.5rem;">Schedule a new movie showtime for a hall.</p>
+    </div>
+
+    <div class="form-card">
+        <form id="addShowtimeForm" action="/showtimes/add" method="post" novalidate>
+
+            <div class="row g-3">
+
+                <!-- Movie -->
+                <div class="col-12">
+                    <label for="movieId" class="form-label">Movie <span style="color:#e50914;">*</span></label>
+                    <select class="form-select" id="movieId" name="movieId" required>
+                        <option value="" disabled selected>Select a movie...</option>
+                        <option th:each="m : ${movies}"
+                                th:value="${m.movieId}"
+                                th:text="${m.movieId + ' — ' + m.title + ' (' + m.status + ')'}">
+                        </option>
+                    </select>
+                    <div class="invalid-feedback">Please select a movie.</div>
+                </div>
+
+                <!-- Hall Name -->
+                <div class="col-md-6">
+                    <label for="hallName" class="form-label">Hall / Theatre <span style="color:#e50914;">*</span></label>
+                    <select class="form-select" id="hallName" name="hallName" required>
+                        <option value="" disabled selected>Select hall...</option>
+                        <option value="Hall A">Hall A</option>
+                        <option value="Hall B">Hall B</option>
+                        <option value="Hall C">Hall C</option>
+                        <option value="Hall D">Hall D</option>
+                        <option value="VIP Hall">VIP Hall</option>
+                        <option value="IMAX Hall">IMAX Hall</option>
+                    </select>
+                    <div class="invalid-feedback">Please select a hall.</div>
+                </div>
+
+                <!-- Ticket Price -->
+                <div class="col-md-6">
+                    <label for="ticketPrice" class="form-label">Ticket Price (LKR) <span style="color:#e50914;">*</span></label>
+                    <div class="input-group">
+                        <span class="price-prefix">LKR</span>
+                        <input type="number" class="form-control" id="ticketPrice" name="ticketPrice"
+                               placeholder="e.g. 900" required min="100" max="5000" step="50"/>
+                    </div>
+                    <div class="invalid-feedback">Enter a price between 100 and 5000 LKR.</div>
+                </div>
+
+                <!-- Show Date -->
+                <div class="col-md-6">
+                    <label for="showDate" class="form-label">Show Date <span style="color:#e50914;">*</span></label>
+                    <input type="date" class="form-control" id="showDate" name="showDate" required/>
+                    <div class="invalid-feedback">Please select a show date.</div>
+                </div>
+
+                <!-- Show Time -->
+                <div class="col-md-6">
+                    <label for="showTime" class="form-label">Show Time <span style="color:#e50914;">*</span></label>
+                    <select class="form-select" id="showTime" name="showTime" required>
+                        <option value="" disabled selected>Select time...</option>
+                        <option value="09:00">09:00 AM</option>
+                        <option value="11:00">11:00 AM</option>
+                        <option value="13:00">01:00 PM</option>
+                        <option value="14:30">02:30 PM</option>
+                        <option value="16:00">04:00 PM</option>
+                        <option value="17:30">05:30 PM</option>
+                        <option value="18:00">06:00 PM</option>
+                        <option value="19:30">07:30 PM</option>
+                        <option value="21:00">09:00 PM</option>
+                        <option value="22:30">10:30 PM</option>
+                    </select>
+                    <div class="invalid-feedback">Please select a show time.</div>
+                </div>
+
+            </div>
+
+            <div class="d-flex gap-3 mt-4">
+                <button type="submit" class="btn-save">💾 Add Showtime</button>
+                <a href="/showtimes" class="btn-cancel">Cancel</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer style="background:#111;border-top:1px solid #222;padding:1rem 0;text-align:center;color:#555;font-size:0.82rem;margin-top:auto;">
+    🎬 <strong style="color:#777;">CineBook Admin</strong> — SE1020 OOP Assignment &copy; 2026
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Set minimum date to today
+    document.getElementById('showDate').min = new Date().toISOString().split('T')[0];
+
+    // Bootstrap validation
+    (function () {
+        'use strict';
+        const form = document.getElementById('addShowtimeForm');
+        form.addEventListener('submit', function (event) {
+            if (!form.checkValidity()) { event.preventDefault(); event.stopPropagation(); }
+            form.classList.add('was-validated');
+        }, false);
+    })();
+</script>
+</body>
+</html>

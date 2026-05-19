@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<!--
+  Thymeleaf Navbar Fragment
+  Usage in any page:
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+  
+  Requires these model attributes from the controller:
+    - sessionUserName  (String or null)
+    - sessionUserRole  (String or null — "Admin" | "Customer")
+-->
+
+<body>
+
+<nav th:fragment="navbar"
+     id="mainNavbar"
+     style="background:rgba(10,10,10,0.97);border-bottom:1px solid #1e1e1e;padding:0.65rem 0;position:sticky;top:0;z-index:1050;backdrop-filter:blur(8px);">
+
+    <div class="container-fluid px-4">
+        <div class="d-flex align-items-center justify-content-between gap-2">
+
+            <!-- ── Brand ─────────────────────────────────────────── -->
+            <a href="/" id="navBrand"
+               style="color:#e50914;font-size:1.3rem;font-weight:800;text-decoration:none;white-space:nowrap;flex-shrink:0;">
+                🎬 Cine<span style="color:#fff;">Book</span>
+            </a>
+
+            <!-- ── Mobile toggle ─────────────────────────────────── -->
+            <button class="navbar-toggler d-lg-none"
+                    type="button" id="mobileToggle"
+                    style="background:transparent;border:1px solid #333;padding:0.4rem 0.7rem;border-radius:6px;cursor:pointer;"
+                    onclick="toggleMobileMenu()">
+                <span style="color:#aaa;font-size:1.1rem;">☰</span>
+            </button>
+
+            <!-- ── Nav links ─────────────────────────────────────── -->
+            <div id="navLinks"
+                 class="d-none d-lg-flex align-items-center gap-1 flex-wrap"
+                 style="flex:1;justify-content:center;">
+
+                <!-- Home -->
+                <a href="/"        class="nav-pill" data-page="home">Home</a>
+                <!-- Movies -->
+                <a href="/movies"  class="nav-pill" data-page="movies">Movies</a>
+                <!-- Showtimes (Admin only) -->
+                <a href="/showtimes" class="nav-pill" data-page="showtimes"
+                   th:if="${sessionUserRole == 'Admin'}">Showtimes</a>
+                <!-- Bookings -->
+                <a href="/bookings/my" class="nav-pill" data-page="bookings"
+                   th:if="${sessionUserRole != 'Admin' and sessionUserName != null}">My Bookings</a>
+                <a href="/bookings"    class="nav-pill" data-page="bookings"
+                   th:if="${sessionUserRole == 'Admin'}">Bookings</a>
+                <!-- Payments (Admin only) -->
+                <a href="/payments" class="nav-pill" data-page="payments"
+                   th:if="${sessionUserRole == 'Admin'}">Payments</a>
+                <!-- Reviews -->
+                <a href="/reviews"  class="nav-pill" data-page="reviews"
+                   th:if="${sessionUserRole == 'Admin'}">Reviews</a>
+                <!-- Users (Admin only) -->
+                <a href="/users"    class="nav-pill" data-page="users"
+                   th:if="${sessionUserRole == 'Admin'}">Users</a>
+            </div>
+
+            <!-- ── Auth area ─────────────────────────────────────── -->
+            <div class="d-none d-lg-flex align-items-center gap-2 flex-shrink-0">
+
+                <!-- Logged in: show name + role badge + logout -->
+                <div th:if="${sessionUserName != null}"
+                     class="d-flex align-items-center gap-2">
+                    <span style="background:rgba(245,197,24,0.12);color:#f5c518;font-size:0.68rem;font-weight:700;padding:0.18rem 0.5rem;border-radius:4px;border:1px solid rgba(245,197,24,0.25);"
+                          th:if="${sessionUserRole == 'Admin'}">ADMIN</span>
+                    <span style="color:#666;font-size:0.82rem;"
+                          th:text="'Hi, ' + ${sessionUserName}"></span>
+                    <a href="/logout"
+                       style="background:#1a1a1a;border:1px solid #333;color:#aaa;padding:0.35rem 0.85rem;border-radius:6px;font-size:0.8rem;text-decoration:none;transition:all 0.2s;"
+                       onmouseover="this.style.background='#2a2a2a';this.style.color='#fff'"
+                       onmouseout="this.style.background='#1a1a1a';this.style.color='#aaa'">
+                        Logout
+                    </a>
+                </div>
+
+                <!-- Not logged in: Login + Register -->
+                <div th:if="${sessionUserName == null}"
+                     class="d-flex align-items-center gap-2">
+                    <a href="/login"
+                       style="color:#aaa;font-size:0.85rem;text-decoration:none;padding:0.35rem 0.75rem;border-radius:6px;transition:color 0.2s;"
+                       onmouseover="this.style.color='#fff'"
+                       onmouseout="this.style.color='#aaa'">Login</a>
+                    <a href="/register"
+                       style="background:#e50914;color:#fff;font-size:0.82rem;font-weight:700;padding:0.38rem 1rem;border-radius:6px;text-decoration:none;transition:background 0.2s;"
+                       onmouseover="this.style.background='#b0060f'"
+                       onmouseout="this.style.background='#e50914'">Register</a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ── Mobile Menu (hidden by default) ───────────────────── -->
+        <div id="mobileMenu"
+             style="display:none;padding:0.75rem 0 0.25rem;border-top:1px solid #222;margin-top:0.65rem;">
+
+            <div class="d-flex flex-column gap-1">
+                <a href="/"            class="mob-link">🏠 Home</a>
+                <a href="/movies"      class="mob-link">🎬 Movies</a>
+                <a href="/showtimes"   class="mob-link"
+                   th:if="${sessionUserRole == 'Admin'}">🕐 Showtimes</a>
+                <a href="/bookings/my" class="mob-link"
+                   th:if="${sessionUserRole != 'Admin' and sessionUserName != null}">🎟️ My Bookings</a>
+                <a href="/bookings"    class="mob-link"
+                   th:if="${sessionUserRole == 'Admin'}">📋 Bookings</a>
+                <a href="/payments"    class="mob-link"
+                   th:if="${sessionUserRole == 'Admin'}">💳 Payments</a>
+                <a href="/reviews"     class="mob-link"
+                   th:if="${sessionUserRole == 'Admin'}">⭐ Reviews</a>
+                <a href="/users"       class="mob-link"
+                   th:if="${sessionUserRole == 'Admin'}">👤 Users</a>
+                <hr style="border-color:#222;margin:0.5rem 0;"/>
+                <div th:if="${sessionUserName != null}" class="d-flex gap-2 px-1">
+                    <span style="color:#666;font-size:0.82rem;align-self:center;"
+                          th:text="'Hi, ' + ${sessionUserName}"></span>
+                    <a href="/logout" class="mob-link" style="flex:1;">🚪 Logout</a>
+                </div>
+                <div th:if="${sessionUserName == null}" class="d-flex gap-2 px-1">
+                    <a href="/login"    class="mob-link" style="flex:1;">Login</a>
+                    <a href="/register" class="mob-link" style="flex:1;background:#e50914;color:#fff!important;">Register</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Inline styles for nav pills & mobile links -->
+    <style>
+        .nav-pill {
+            color:#999; font-size:0.83rem; text-decoration:none;
+            padding:0.35rem 0.75rem; border-radius:6px;
+            transition:all 0.18s; white-space:nowrap;
+        }
+        .nav-pill:hover { color:#fff; background:rgba(255,255,255,0.07); }
+        .nav-pill.active { color:#fff; background:rgba(229,9,20,0.15); border:1px solid rgba(229,9,20,0.3); }
+        .mob-link {
+            color:#aaa; font-size:0.88rem; text-decoration:none;
+            padding:0.5rem 0.75rem; border-radius:7px; transition:all 0.18s;
+        }
+        .mob-link:hover { color:#fff; background:rgba(255,255,255,0.07); }
+    </style>
+</nav>
+
+<script th:inline="none">
+    // ── Active nav pill detection ──────────────────────────────────
+    (function () {
+        const path = window.location.pathname;
+        document.querySelectorAll('.nav-pill').forEach(function (link) {
+            const page = link.dataset.page;
+            const href = link.getAttribute('href');
+            if (page === 'home' && (path === '/' || path === '/home')) {
+                link.classList.add('active');
+            } else if (page !== 'home' && href && path.startsWith(href)) {
+                link.classList.add('active');
+            }
+        });
+    })();
+
+    // ── Mobile menu toggle ────────────────────────────────────────
+    function toggleMobileMenu() {
+        const menu = document.getElementById('mobileMenu');
+        menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+    }
+</script>
+
+</body>
+</html>

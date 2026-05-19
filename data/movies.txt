@@ -1,0 +1,6 @@
+M001,Avatar The Way of Water,Action,English,192,A breathtaking sequel set in the world of Pandora with stunning visuals and emotion,Upcoming,2026-04-15
+M003,Spider-Man Across the Spider-Verse,Comedy,Tamil,139,Miles Morales catapults across the Multiverse on an incredible adventure,Upcoming,2026-05-01
+M004,Barbie4,Comedy,English,114,Barbie and Ken embark on a journey of self-discovery in the real world,Now Showing,2026-05-05
+M005,Deadpool and Wolverine,Action,English,128,Deadpool and Wolverine join forces in an explosive Marvel team-up,Upcoming,2026-07-26
+M006,Inside Out 2,Animation,English,100,Riley navigates new and complex emotions as she enters adolescence,Upcoming,2026-06-14
+M007,asdassd,Comedy,English,344,frttetertetetwrtetewrtwrttertertertrttttttttttttttttttttttttttttttttttttttttt,Now Showing,2026-05-14

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>CineBook — Online Movie Ticket Reservation Platform</title>
+    <meta name="description" content="Book movie tickets online with CineBook. Browse now-showing films, pick your seats, and confirm instantly."/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="/css/style.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+    <style>
+        *{box-sizing:border-box;} body{margin:0;font-family:'Inter',sans-serif;background:#0a0a0a;color:#fff;overflow-x:hidden;}
+        /* ── Navbar ── */
+        .topbar{background:rgba(10,10,10,0.97);border-bottom:1px solid #1e1e1e;padding:.65rem 0;position:sticky;top:0;z-index:1050;backdrop-filter:blur(8px);}
+        .brand{color:#e50914;font-size:1.3rem;font-weight:800;text-decoration:none;}
+        .brand span{color:#fff;}
+        .admin-badge{background:rgba(245,197,24,.15);color:#f5c518;font-size:.68rem;font-weight:700;padding:.18rem .5rem;border-radius:4px;border:1px solid rgba(245,197,24,.3);}
+        .nav-link-pill{color:#999;font-size:.83rem;text-decoration:none;padding:.35rem .75rem;border-radius:6px;transition:all .18s;white-space:nowrap;}
+        .nav-link-pill:hover,.nav-link-pill.active{color:#fff;background:rgba(255,255,255,.07);}
+        .btn-nav-logout{background:#1a1a1a;border:1px solid #333;color:#aaa;padding:.32rem .85rem;border-radius:6px;font-size:.8rem;text-decoration:none;}
+        .btn-nav-reg{background:#e50914;color:#fff;font-size:.82rem;font-weight:700;padding:.38rem 1rem;border-radius:6px;text-decoration:none;}
+        /* ── Hero ── */
+        .hero{min-height:90vh;display:flex;align-items:center;position:relative;overflow:hidden;padding:4rem 0;}
+        .hero-bg{position:absolute;inset:0;background:linear-gradient(135deg,#0a0a0a 0%,#1a0505 40%,#0d0d1a 100%);z-index:0;}
+        .hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(229,9,20,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(229,9,20,.04) 1px,transparent 1px);background-size:60px 60px;z-index:1;}
+        .hero-glow{position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(229,9,20,.15),transparent 70%);top:-100px;right:-100px;z-index:1;animation:pulse 4s ease-in-out infinite;}
+        @keyframes pulse{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.1);opacity:1}}
+        .hero-content{position:relative;z-index:2;}
+        .hero-eyebrow{background:rgba(229,9,20,.12);border:1px solid rgba(229,9,20,.3);color:#e50914;font-size:.78rem;font-weight:700;padding:.35rem 1rem;border-radius:20px;display:inline-block;letter-spacing:1px;margin-bottom:1.2rem;}
+        .hero-title{font-size:clamp(2.2rem,5vw,3.8rem);font-weight:900;line-height:1.1;margin-bottom:1.2rem;}
+        .hero-title .accent{color:#e50914;}
+        .hero-subtitle{color:#888;font-size:1.05rem;max-width:540px;line-height:1.7;margin-bottom:2rem;}
+        .btn-primary-hero{background:#e50914;border:none;color:#fff;padding:.85rem 2rem;border-radius:10px;font-weight:700;font-size:.95rem;text-decoration:none;display:inline-block;transition:all .2s;}
+        .btn-primary-hero:hover{background:#b0060f;color:#fff;transform:translateY(-2px);box-shadow:0 8px 24px rgba(229,9,20,.35);}
+        .btn-outline-hero{background:transparent;border:2px solid #333;color:#ccc;padding:.83rem 1.8rem;border-radius:10px;font-weight:600;font-size:.95rem;text-decoration:none;display:inline-block;transition:all .2s;}
+        .btn-outline-hero:hover{border-color:#e50914;color:#fff;background:rgba(229,9,20,.08);}
+        /* ── Film strip visual ── */
+        .film-strip{position:absolute;right:-20px;top:50%;transform:translateY(-50%);width:320px;opacity:.12;z-index:1;}
+        .film-frame{width:100%;aspect-ratio:4/3;border:3px solid #fff;border-radius:4px;margin-bottom:8px;background:rgba(255,255,255,.05);}
+        .film-hole-row{display:flex;justify-content:space-between;padding:0 4px;margin-bottom:2px;}
+        .film-hole{width:12px;height:12px;background:#fff;border-radius:2px;}
+        /* ── Stats strip ── */
+        .stats-strip{background:#111;border-top:1px solid #1e1e1e;border-bottom:1px solid #1e1e1e;padding:1.5rem 0;}
+        .stat-item{text-align:center;padding:0 1rem;}
+        .stat-num{font-size:2rem;font-weight:900;color:#e50914;line-height:1;}
+        .stat-lbl{color:#555;font-size:.78rem;margin-top:.25rem;text-transform:uppercase;letter-spacing:.5px;}
+        /* ── Section ── */
+        .section-head{font-size:1.5rem;font-weight:800;margin-bottom:.3rem;}
+        .section-head::after{content:'';display:block;width:40px;height:3px;background:#e50914;border-radius:2px;margin-top:.35rem;}
+        /* ── Movie card ── */
+        .movie-card{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:12px;overflow:hidden;transition:all .22s;height:100%;}
+        .movie-card:hover{border-color:#e50914;transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,.5);}
+        .movie-poster{width:100%;aspect-ratio:2/3;background:linear-gradient(135deg,#1e1e1e,#2a2a2a);display:flex;align-items:center;justify-content:center;font-size:3.5rem;position:relative;}
+        .badge-status{position:absolute;top:.6rem;left:.6rem;font-size:.65rem;font-weight:700;padding:.2rem .5rem;border-radius:4px;}
+        .badge-now{background:#e50914;color:#fff;}
+        .badge-up{background:rgba(245,197,24,.15);color:#f5c518;border:1px solid rgba(245,197,24,.3);}
+        .movie-info{padding:1rem;}
+        .movie-title-card{font-weight:700;font-size:.9rem;margin-bottom:.3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+        .movie-meta-card{color:#666;font-size:.75rem;margin-bottom:.7rem;}
+        .btn-book-card{background:#e50914;color:#fff;border:none;padding:.4rem .9rem;border-radius:6px;font-size:.78rem;font-weight:700;text-decoration:none;display:inline-block;transition:background .2s;}
+        .btn-book-card:hover{background:#b0060f;color:#fff;}
+        .btn-details-card{background:rgba(255,255,255,.06);color:#ccc;border:1px solid #333;padding:.4rem .9rem;border-radius:6px;font-size:.78rem;text-decoration:none;display:inline-block;transition:all .2s;}
+        .btn-details-card:hover{background:rgba(255,255,255,.12);color:#fff;}
+        /* ── Features grid ── */
+        .feature-card{background:#111;border:1px solid #1e1e1e;border-radius:12px;padding:1.5rem;transition:all .22s;text-decoration:none;display:block;}
+        .feature-card:hover{border-color:#e50914;background:#1a0a0a;transform:translateY(-3px);}
+        .feature-icon{font-size:2.2rem;margin-bottom:.75rem;}
+        .feature-title{font-weight:700;font-size:.95rem;color:#fff;margin-bottom:.3rem;}
+        .feature-desc{color:#555;font-size:.8rem;line-height:1.5;}
+        /* ── University badge ── */
+        .uni-banner{background:linear-gradient(135deg,#111,#1a1a2a);border:1px solid #2a2a3a;border-radius:12px;padding:1.5rem 2rem;}
+        /* ── CTA section ── */
+        .cta-section{background:linear-gradient(135deg,#1a0505,#0d0d1a);border-top:1px solid #2a1a1a;border-bottom:1px solid #1a1a2a;padding:4rem 0;}
+        /* ── Footer ── */
+        footer{background:#080808;border-top:1px solid #1a1a1a;padding:2rem 0;text-align:center;color:#444;font-size:.82rem;}
+        .alert-ok{background:rgba(40,167,69,.12);border:1px solid rgba(40,167,69,.35);color:#6fcf97;border-radius:8px;padding:.8rem 1rem;font-size:.88rem;}
+        .alert-err{background:rgba(220,53,69,.12);border:1px solid rgba(220,53,69,.35);color:#f87171;border-radius:8px;padding:.8rem 1rem;font-size:.88rem;}
+    </style>
+</head>
+<body>
+
+<!-- ── Navbar ─────────────────────────────────────────────────── -->
+<nav class="topbar">
+    <div class="container d-flex align-items-center justify-content-between gap-3 flex-wrap">
+        <a class="brand" href="/">🎬 Cine<span>Book</span></a>
+        <div class="d-flex align-items-center gap-1 flex-wrap">
+            <a href="/"            class="nav-link-pill active">Home</a>
+            <a href="/movies"      class="nav-link-pill">Movies</a>
+            <a href="/showtimes"   class="nav-link-pill" th:if="${sessionUserRole=='Admin'}">Showtimes</a>
+            <a href="/bookings"    class="nav-link-pill" th:if="${sessionUserRole=='Admin'}">Bookings</a>
+            <a href="/bookings/my" class="nav-link-pill" th:if="${sessionUserRole!='Admin' and sessionUserName!=null}">My Bookings</a>
+            <a href="/payments"    class="nav-link-pill" th:if="${sessionUserRole=='Admin'}">Payments</a>
+            <a href="/reviews"     class="nav-link-pill" th:if="${sessionUserRole=='Admin'}">Reviews</a>
+            <a href="/users"       class="nav-link-pill" th:if="${sessionUserRole=='Admin'}">Users</a>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <div th:if="${sessionUserName!=null}" class="d-flex align-items-center gap-2">
+                <span class="admin-badge" th:if="${sessionUserRole=='Admin'}">ADMIN</span>
+                <span style="color:#666;font-size:.82rem;" th:text="'Hi, '+${sessionUserName}"></span>
+                <a href="/logout" class="btn-nav-logout">Logout</a>
+            </div>
+            <div th:if="${sessionUserName==null}" class="d-flex gap-2">
+                <a href="/login"    class="nav-link-pill">Login</a>
+                <a href="/register" class="btn-nav-reg">Register</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- ── Flash messages ─────────────────────────────────────────── -->
+<div class="container mt-3" th:if="${successMessage}">
+    <div class="alert-ok" th:text="${successMessage}"></div>
+</div>
+<div class="container mt-3" th:if="${errorMessage}">
+    <div class="alert-err" th:text="${errorMessage}"></div>
+</div>
+
+<!-- ── Hero ──────────────────────────────────────────────────── -->
+<section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-glow"></div>
+
+    <!-- Film strip decoration -->
+    <div class="film-strip d-none d-xl-block">
+        <div th:each="i : ${#numbers.sequence(1,5)}">
+            <div class="film-hole-row"><div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div></div>
+            <div class="film-frame"></div>
+        </div>
+    </div>
+
+    <div class="container hero-content">
+        <div class="row">
+            <div class="col-lg-7">
+                <div class="hero-eyebrow">SE1020 · OOP Assignment · 2026</div>
+                <h1 class="hero-title">
+                    Online Movie<br/>
+                    Ticket <span class="accent">Reservation</span><br/>
+                    Platform
+                </h1>
+                <p class="hero-subtitle">
+                    Browse now-showing films, select your seats in real time, confirm your
+                    booking and receive your digital ticket — all in one place.
+                </p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="/movies"   class="btn-primary-hero">🎬 View Movies</a>
+                    <a href="/register" class="btn-outline-hero" th:if="${sessionUserName==null}">Create Account</a>
+                    <a href="/bookings/my" class="btn-outline-hero" th:if="${sessionUserName!=null}">My Bookings</a>
+                </div>
+                <div class="mt-4 d-flex gap-3 flex-wrap">
+                    <a href="/login"    style="color:#666;font-size:.85rem;text-decoration:none;" th:if="${sessionUserName==null}">Already have an account? <span style="color:#e50914;">Login →</span></a>
+                    <a href="/reviews/add" style="color:#666;font-size:.85rem;text-decoration:none;" th:if="${sessionUserName!=null}">✍️ <span style="color:#e50914;">Write a Review</span></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Live Stats ─────────────────────────────────────────────── -->
+<section class="stats-strip">
+    <div class="container">
+        <div class="row g-0">
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <div class="stat-num" th:text="${totalMovies}">0</div>
+                    <div class="stat-lbl">Movies in Catalog</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <div class="stat-num" th:text="${totalShowtimes}">0</div>
+                    <div class="stat-lbl">Showtimes</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <div class="stat-num" th:text="${totalBookings}">0</div>
+                    <div class="stat-lbl">Bookings Made</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <div class="stat-num" th:text="${totalReviews}">0</div>
+                    <div class="stat-lbl">Reviews</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Now Showing ────────────────────────────────────────────── -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-3">
+            <div>
+                <h2 class="section-head">🎬 Now Showing</h2>
+                <p style="color:#555;font-size:.85rem;margin-top:.5rem;">Currently running in cinemas</p>
+            </div>
+            <a href="/movies" style="color:#e50914;font-size:.85rem;text-decoration:none;">View All →</a>
+        </div>
+
+        <div class="row g-3" th:if="${nowShowingMovies!=null and !nowShowingMovies.isEmpty()}">
+            <div class="col-6 col-md-4 col-lg-3" th:each="m : ${nowShowingMovies}">
+                <div class="movie-card">
+                    <div class="movie-poster">
+                        🎬
+                        <span class="badge-status badge-now">NOW SHOWING</span>
+                    </div>
+                    <div class="movie-info">
+                        <div class="movie-title-card" th:text="${m.title}"></div>
+                        <div class="movie-meta-card" th:text="${m.genre+' · '+m.language+' · '+m.duration+' min'}"></div>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a th:href="@{/showtimes/movie/{id}(id=${m.movieId})}" class="btn-book-card">Book Now</a>
+                            <a th:href="@{/movies/{id}(id=${m.movieId})}"          class="btn-details-card">Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div th:if="${nowShowingMovies==null or nowShowingMovies.isEmpty()}"
+             style="color:#444;text-align:center;padding:2rem;font-size:.9rem;">
+            No movies currently showing. <a href="/movies/add" style="color:#e50914;" th:if="${sessionUserRole=='Admin'}">Add one →</a>
+        </div>
+    </div>
+</section>
+
+<!-- ── Upcoming ───────────────────────────────────────────────── -->
+<section class="py-4" th:if="${upcomingMovies!=null and !upcomingMovies.isEmpty()}">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-3">
+            <div>
+                <h2 class="section-head">🍿 Coming Soon</h2>
+                <p style="color:#555;font-size:.85rem;margin-top:.5rem;">Upcoming releases</p>
+            </div>
+        </div>
+        <div class="row g-3">
+            <div class="col-6 col-md-4 col-lg-3" th:each="m : ${upcomingMovies}">
+                <div class="movie-card">
+                    <div class="movie-poster" style="opacity:.75;">
+                        🍿
+                        <span class="badge-status badge-up">UPCOMING</span>
+                    </div>
+                    <div class="movie-info">
+                        <div class="movie-title-card" th:text="${m.title}"></div>
+                        <div class="movie-meta-card" th:text="${m.genre+' · '+m.language}"></div>
+                        <a th:href="@{/reviews/movie/{id}(id=${m.movieId})}"
+                           style="color:#666;font-size:.78rem;text-decoration:none;">View Reviews →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Quick Access Features ─────────────────────────────────── -->
+<section class="py-5" style="background:#0d0d0d;border-top:1px solid #1a1a1a;">
+    <div class="container">
+        <div class="mb-4">
+            <h2 class="section-head">⚡ Quick Access</h2>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-6 col-lg-3">
+                <a href="/movies" class="feature-card">
+                    <div class="feature-icon">🎬</div>
+                    <div class="feature-title">Browse Movies</div>
+                    <div class="feature-desc">Explore all now showing and upcoming films</div>
+                </a>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <a href="/bookings/my" class="feature-card" th:if="${sessionUserName!=null}">
+                    <div class="feature-icon">🎟️</div>
+                    <div class="feature-title">My Bookings</div>
+                    <div class="feature-desc">View and manage your ticket reservations</div>
+                </a>
+                <a href="/register" class="feature-card" th:if="${sessionUserName==null}">
+                    <div class="feature-icon">🎟️</div>
+                    <div class="feature-title">Book Tickets</div>
+                    <div class="feature-desc">Register and start booking your seats today</div>
+                </a>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <a href="/reviews/add" class="feature-card" th:if="${sessionUserName!=null}">
+                    <div class="feature-icon">⭐</div>
+                    <div class="feature-title">Write a Review</div>
+                    <div class="feature-desc">Share your thoughts on movies you've seen</div>
+                </a>
+                <a href="/login" class="feature-card" th:if="${sessionUserName==null}">
+                    <div class="feature-icon">⭐</div>
+                    <div class="feature-title">Reviews</div>
+                    <div class="feature-desc">Read and write movie reviews from our community</div>
+                </a>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <a href="/admin/dashboard" class="feature-card" th:if="${sessionUserRole=='Admin'}">
+                    <div class="feature-icon">🛠️</div>
+                    <div class="feature-title">Admin Panel</div>
+                    <div class="feature-desc">Manage movies, showtimes, bookings and users</div>
+                </a>
+                <a href="/movies" class="feature-card" th:if="${sessionUserRole!='Admin'}">
+                    <div class="feature-icon">🏛️</div>
+                    <div class="feature-title">Showtimes</div>
+                    <div class="feature-desc">Check hall schedules and pick your show time</div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── CTA ───────────────────────────────────────────────────── -->
+<section class="cta-section" th:if="${sessionUserName==null}">
+    <div class="container text-center">
+        <div style="font-size:3rem;margin-bottom:.75rem;">🎫</div>
+        <h2 style="font-size:1.8rem;font-weight:800;margin-bottom:.75rem;">Ready to Book Your Seats?</h2>
+        <p style="color:#666;max-width:480px;margin:0 auto 2rem;">
+            Create a free account to browse showtimes, pick your seats, pay online and receive your digital ticket instantly.
+        </p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <a href="/register" class="btn-primary-hero">Get Started Free</a>
+            <a href="/movies"   class="btn-outline-hero">Browse Movies</a>
+        </div>
+    </div>
+</section>
+
+<!-- ── University Project Banner ─────────────────────────────── -->
+<section class="py-4" style="background:#080808;border-top:1px solid #151515;">
+    <div class="container">
+        <div class="uni-banner d-flex align-items-center gap-4 flex-wrap">
+            <div style="font-size:2.5rem;">🏫</div>
+            <div class="flex-grow-1">
+                <div style="font-weight:800;font-size:1rem;margin-bottom:.25rem;">SE1020 — Object Oriented Programming</div>
+                <div style="color:#555;font-size:.82rem;">Online Movie Ticket Reservation Platform · Java Spring Boot · Thymeleaf · File I/O Data Persistence</div>
+            </div>
+            <div class="text-end" style="white-space:nowrap;">
+                <div style="color:#e50914;font-weight:700;font-size:.88rem;">CineBook</div>
+                <div style="color:#444;font-size:.75rem;">© 2026 University Assignment</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="container">
+        <div class="mb-2">🎬 <strong style="color:#666;">CineBook</strong> — Online Movie Ticket Reservation Platform</div>
+        <div style="color:#333;font-size:.75rem;">Built with Java Spring Boot · Thymeleaf · Bootstrap 5 · File I/O Persistence</div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
